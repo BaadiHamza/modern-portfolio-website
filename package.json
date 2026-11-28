@@ -1,0 +1,13 @@
+{
+  "name": "modern-portfolio-website",
+  "version": "1.0.0",
+  "description": "Modern AI & Full Stack Portfolio with dynamic Admin Panel and Certificate Management",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["portfolio", "ai", "fullstack", "modern", "admin-panel"],
+  "author": "Hamza Baadi",
+  "license": "MIT"
+}

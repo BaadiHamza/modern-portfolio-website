@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hamza Baadi — AI Engineer & Full-Stack Portfolio</title>
+  <meta name="description" content="Applied AI, Computer Vision, LLMs & Full-Stack Engineering Portfolio with dynamic Certificate Manager">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="min-h-screen relative bg-grid-pattern selection:bg-indigo-500/30 selection:text-white">
+
+  <!-- Ambient Light Orbs -->
+  <div class="glow-blob-1"></div>
+  <div class="glow-blob-2"></div>
+
+  <!-- Sticky Navbar Header -->
+  <header class="sticky top-0 z-50 transition-all duration-300" id="navbar-container">
+    <!-- Rendered dynamically by app.js -->
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 space-y-4">
+    <!-- Hero Section -->
+    <section id="home">
+      <div id="hero-section">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about">
+      <div id="about-section"></div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills">
+      <div id="skills-section"></div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects">
+      <div id="projects-section"></div>
+    </section>
+
+    <!-- Certificates Section -->
+    <section id="certificates">
+      <div id="certificates-section"></div>
+    </section>
+
+    <!-- Experience Section -->
+    <section id="experience">
+      <div id="experience-section"></div>
+    </section>
+
+    <!-- Education Section -->
+    <section id="education">
+      <div id="education-section"></div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+      <div id="contact-section"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <div id="footer-container"></div>
+
+  <!-- Scripts -->
+  <script src="/js/default-data.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
