@@ -1,73 +1,105 @@
-# Modern AI & Full-Stack Portfolio with Dynamic Admin Panel
+# 🚀 Portfolio Ingénieur IA avec Espace Administrateur
 
-Portfolio web moderne inspiré de l'architecture d'ingénierie en Intelligence Artificielle et Vision par Ordinateur, équipé d'un **panneau d'administration intégré** pour gérer dynamiquement vos **certificats**, **projets**, **compétences** et **informations de profil**.
+Portfolio moderne et élégant d'**Ingénieur en Intelligence Artificielle & Data Science** avec **Back-Office d'Administration sécurisé** permettant la gestion dynamique des documents (CV en PDF, attestations, rapports de projets), des réalisations et du profil.
+
+---
+
+## ✨ Fonctionnalités Clés
+
+### 🌐 1. Portfolio Public (Inspiré du design moderne dark mode)
+- **Hero Section Impactante** :
+  - Badge animé *ARTIFICIAL INTELLIGENCE ENGINEER • MOROCCO*
+  - Titre : *"I build intelligent systems that serve the real world."*
+  - Boutons d'action : **Explore projects** et **Download my CV** (relié au fichier CV actif sur le serveur)
+  - Badges de tags de compétences (Python, IA, ML & DL, Computer Vision, LLM & RAG, NLP...)
+  - Liens sociaux (LinkedIn, GitHub, Email)
+  - Carte photo moderne avec statut "Available"
+- **Assistant Virtuel Interactif ("Chat with my assistant")** :
+  - Mini-chatbot IA intégré en bas à droite pour répondre aux questions des recruteurs (CV, projets, compétences, contact).
+- **Espace Téléchargement Documents & CV** :
+  - Liste de tous les documents officiels disponibles (CV principal, Rapports de projets, Certificats).
+  - Prévisualisation PDF intégrée dans une modale ou téléchargement direct en un clic.
+- **Sections Complètes** :
+  - **À propos** avec statistiques clés (Expérience, Projets, Certificats, F1 Score).
+  - **Compétences** catégorisées (Machine Learning, NLP/LLM, Full-Stack/MLOps).
+  - **Projets** avec filtres par catégorie, liens GitHub, démos et rapports joints.
+  - **Certifications** professionnelles.
+  - **Parcours** : Expérience professionnelle & Formation académique.
+  - **Formulaire de Contact** interactif connecté au back-office.
+- **Fonctions d'Ergonomie** :
+  - Sélecteur de langue **FR / EN**.
+  - Toggle **Mode Sombre / Mode Clair**.
+
+---
+
+### 🔒 2. Espace Administrateur Sécurisé (`/admin`)
+- **Authentification Sécurisée** :
+  - Page de connexion `/admin/login.html` avec session HTTP sécurisée et mot de passe hashé (`bcryptjs`).
+  - En production, l’identifiant et le mot de passe sont définis avec des variables d’environnement ; le mot de passe par défaut n’est réservé qu’au développement local.
+- **Gestionnaire de Documents & CV** :
+  - Upload facile avec **Glisser-Déposer (Drag & Drop)** de fichiers (PDF, DOCX, images).
+  - Choix de la catégorie : *CV*, *Certificat*, *Rapport*, *Attestation*.
+  - **Définition du CV Principal** : Possibilité de désigner en un clic n'importe quel document comme étant le CV officiel téléchargeable par les visiteurs.
+  - Suppression et téléchargement direct.
+- **Gestion des Projets** :
+  - Ajout de projets avec image d'illustration, description, tags, liens et liaison avec un document/rapport PDF.
+- **Gestion des Certifications & Parcours** :
+  - Ajout de certificats avec justificatifs PDF, gestion des expériences et diplômes.
+- **Boîte de Réception** :
+  - Consultation des messages envoyés par les visiteurs via le formulaire de contact public.
+
+---
+
+## 🛠️ Stack Technique
+- **Backend** : Node.js, Express.js
+- **Sécurité** : Express-Session, Bcryptjs
+- **Gestion Fichiers / Uploads** : Multer (PDF, DOCX, Images, ZIP)
+- **Persistance** : JSON Data Store atomique
+- **Frontend** : HTML5, Tailwind CSS, FontAwesome 6, Vanilla JavaScript (zéro dépendance lourde)
 
 ---
 
 ## 🚀 Démarrage Rapide
 
-Pour lancer le portfolio en local :
-
+### 1. Installation des dépendances
 ```bash
-node server.js
+npm install
 ```
 
-Ou via npm :
-
+### 2. Lancement du serveur
 ```bash
 npm start
 ```
+Ou avec rechargement automatique en développement :
+```bash
+npm run dev
+```
 
-Puis ouvrez votre navigateur :
-- **Portfolio Public** : [http://localhost:3000/](http://localhost:3000/)
-- **Panneau Admin** : [http://localhost:3000/admin](http://localhost:3000/admin)
+### 3. Accès dans le navigateur
+- **Portfolio Public** : [http://localhost:3000](http://localhost:3000)
+- **Espace Administrateur** : [http://localhost:3000/admin/login.html](http://localhost:3000/admin/login.html)
+  - En local uniquement : identifiant `admin`, mot de passe `admin123`.
+  - En production, définissez un identifiant et un mot de passe forts dans les variables d’environnement.
 
 ---
 
-## 🌟 Fonctionnalités Principales
+## 🌍 Déploiement gratuit sur Oracle Cloud Always Free
 
-### 1. Design & Expérience Utilisateur
-- **Thème Sombre & Lumineux** : Switch instantané entre Dark Mode et Light Mode.
-- **Bilingue (FR / EN)** : Prise en charge intégrée du Français et de l'Anglais.
-- **Section Hero Haute Définition** : Conforme au screenshot de référence avec badge de disponibilité animé, typographie percutante, tags technologiques et carte de profil soignée.
-- **Assistant Virtuel Interactif ("Chat with my assistant")** : Widget de discussion interactif en bas à droite capable de répondre aux recruteurs et visiteurs au sujet de vos compétences, projets et certifications.
+L'application utilise Express et conserve ses données sur disque. Une VM Oracle Always Free permet de conserver cette architecture et les fichiers gérés depuis l'admin. Sélectionnez uniquement une forme affichée **Always Free-eligible** et créez-la dans la région principale de votre compte. La capacité peut varier selon la région.
 
-### 2. Gestion des Certificats (Espace Admin)
-- Ajoutez de nouveaux certificats avec :
-  - Titre du certificat (ex: *Deep Learning Specialization*, *AWS Machine Learning*, etc.)
-  - Organisme émetteur (Coursera, DeepLearning.AI, Stanford, OpenCV...)
-  - Date d'obtention et Identifiant unique (Credential ID)
-  - Lien direct de vérification en ligne
-  - Compétences associées (tags)
-- Modification et suppression en un clic.
-- Mise à jour en temps réel sur la page d'accueil.
+Sur la VM, configurez Node.js, puis installez le projet et ses dépendances avec `npm ci`. Lancez l'application avec `npm start` sous un gestionnaire de service (par exemple `systemd`) afin qu'elle redémarre après un reboot. Le port HTTP est lu depuis `PORT`.
 
-### 3. Gestion des Projets & Profil
-- Ajout et modification de projets (Titre, Catégorie, Description, Tags, Liens démo & GitHub).
-- Personnalisation du profil (Nom, Titre, Bio, Liens LinkedIn, GitHub, Email, CV).
-- Sauvegarde automatique sur le serveur (`data.json`) et synchronisation avec le navigateur (`localStorage`).
-- Exportation et Importation de sauvegarde JSON en un clic.
+Configurez ces variables dans un fichier d'environnement non public :
 
----
-
-## 📁 Structure du Projet
-
+```text
+NODE_ENV=production
+PORT=3000
+PORTFOLIO_DATA_DIR=/var/lib/portfolio-ai-admin
+SESSION_SECRET=<secret aléatoire long>
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=<mot de passe fort unique>
 ```
-modern-portfolio-website/
-├── data.json              # Base de données locale JSON persistante
-├── package.json           # Configuration et scripts Node.js
-├── server.js              # Serveur HTTP ultra-rapide sans dépendances lourdes
-├── README.md              # Documentation du projet
-└── public/
-    ├── index.html         # Page principale du Portfolio
-    ├── admin.html         # Panneau d'administration complet
-    ├── css/
-    │   └── styles.css     # Styles personnalisés, animations et glassmorphism
-    ├── js/
-    │   ├── default-data.js # Données initiales par défaut
-    │   ├── app.js         # Moteur de rendu du Portfolio public & Chatbot
-    │   └── admin.js       # Moteur CRUD du panneau d'administration
-    └── images/
-        ├── avatar.jpg     # Photo de profil extraite
-        └── reference-screenshot.jpg
-```
+
+Le répertoire de données doit être persistant et accessible en écriture par l'utilisateur du service. Lors de sa première initialisation, l'application copie les données publiques du portfolio depuis `data/seed.json` et `seed-uploads/`. Les messages privés ne sont pas inclus dans ces données de départ. Configurez un pare-feu et un reverse proxy HTTPS avant de rendre le site public.
+
+Ne versionnez jamais `data/database.json`, les fichiers du répertoire live `uploads/`, ni les secrets. Oracle demande une vérification de compte lors de l'inscription ; les ressources Always Free restent gratuites tant que vous ne créez pas de ressources payantes ou ne dépassez pas leurs limites.

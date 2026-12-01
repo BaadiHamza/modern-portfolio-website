@@ -1,13 +1,17 @@
 {
-  "name": "modern-portfolio-website",
+  "name": "portfolio-ai-admin",
   "version": "1.0.0",
-  "description": "Modern AI & Full Stack Portfolio with dynamic Admin Panel and Certificate Management",
+  "description": "Portfolio moderne d'ingénieur IA avec espace admin sécurisé pour gestion de documents et projets",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node --watch server.js"
   },
-  "keywords": ["portfolio", "ai", "fullstack", "modern", "admin-panel"],
-  "author": "Hamza Baadi",
-  "license": "MIT"
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "multer": "2.5.0"
+  }
 }

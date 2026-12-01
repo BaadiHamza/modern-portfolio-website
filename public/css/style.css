@@ -1,0 +1,111 @@
+/* Custom Styles for Hamza Baadi AI Portfolio */
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #080C14;
+}
+::-webkit-scrollbar-thumb {
+  background: #1F293D;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6366F1;
+}
+
+/* Glassmorphism card effects */
+.glass-card {
+  background: rgba(15, 22, 38, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Skill pills */
+.skill-pill {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  background-color: #080C14;
+  border: 1px solid #1F293D;
+  color: #94A3B8;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.skill-pill:hover {
+  border-color: #6366F1;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+/* Project filter tab buttons */
+.project-filter-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #94A3B8;
+  background-color: #0F1626;
+  border: 1px solid #1F293D;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.project-filter-btn:hover {
+  color: #FFFFFF;
+  border-color: #38BDF8;
+}
+.project-filter-btn.active {
+  background-color: #6366F1;
+  color: #FFFFFF;
+  border-color: #6366F1;
+  box-shadow: 0 4px 14px 0 rgba(99, 102, 241, 0.35);
+}
+
+/* Nav links active state */
+.nav-link.active {
+  color: #818CF8;
+}
+
+/* Light mode overrides */
+html:not(.dark) {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+html:not(.dark) body {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+html:not(.dark) header {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  border-bottom-color: #E2E8F0 !important;
+}
+html:not(.dark) .bg-\[\#080C14\] {
+  background-color: #F8FAFC !important;
+}
+html:not(.dark) .bg-\[\#0B101D\] {
+  background-color: #F1F5F9 !important;
+}
+html:not(.dark) .bg-\[\#0F1626\] {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+}
+html:not(.dark) .text-white {
+  color: #0F172A !important;
+}
+html:not(.dark) .text-slate-300 {
+  color: #475569 !important;
+}
+html:not(.dark) .text-slate-400 {
+  color: #64748B !important;
+}
+html:not(.dark) .border-slate-800 {
+  border-color: #E2E8F0 !important;
+}
+html:not(.dark) .bg-slate-900 {
+  background-color: #F1F5F9 !important;
+  border-color: #CBD5E1 !important;
+}
