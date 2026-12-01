@@ -1,0 +1,236 @@
+{
+  "admin": {
+    "username": "admin",
+    "passwordHash": "$2a$12$/BksNFwJ3.974KXeE61lUe1ztuhozYfOaQYRRjIceN2ydyR3Ye4/.",
+    "email": "contact@hamzabaadi.ai"
+  },
+  "profile": {
+    "name": "Hamza Baadi",
+    "badge": "AI & SOFTWARE ENGINEER",
+    "headline": "AI Engineering Student building intelligent and scalable software solutions.",
+    "subheadline": "AI Engineering Student focused on Machine Learning, NLP, Computer Vision and Full-Stack Development.",
+    "about": "Étudiant ingénieur en 3ᵉ année, passionné par l’intelligence artificielle et le développement logiciel. Je conçois des solutions intelligentes en combinant Machine Learning, Deep Learning, NLP et Computer Vision avec des technologies modernes de développement web.\n\nJ’ai travaillé sur des projets tels que l’analyse de sentiments, la détection de rétinopathie diabétique, la reconnaissance d’émotions vocales et le développement de solutions ERP. Je m’intéresse également aux systèmes RAG, aux LLM et à la création d’applications IA concrètes et utiles.",
+    "email": "Hamzabaadi428@gmail.com",
+    "location": "Morocco",
+    "available": true,
+    "cvDocumentId": "doc-cv-default",
+    "tags": [
+      "Python",
+      "C/C++",
+      "Java",
+      "JavaScript",
+      "React",
+      "Node.js",
+      "Laravel",
+      "MySQL",
+      "Git",
+      "Linux",
+      "Machine Learning",
+      "Deep Learning",
+      "NLP",
+      "Computer Vision",
+      "LLM",
+      "RAG",
+      "LangChain",
+      "Réseaux informatiques"
+    ],
+    "socials": {
+      "github": "https://github.com/BaadiHamza",
+      "linkedin": "https://linkedin.com/in/hamzabaadi",
+      "email": "mailto:Hamzabaadi428@gmail.com"
+    },
+    "stats": {
+      "experienceYears": "2+",
+      "projectsCount": 10,
+      "certificatesCount": 8,
+      "accuracyScore": "89.2%"
+    },
+    "photoUrl": "/uploads/image_proffesional-1796061808020-138072641.jpg"
+  },
+  "documents": [
+    {
+      "id": "doc-1796071989557",
+      "title": "Certificat - Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate",
+      "category": "Certificat",
+      "filename": "1765118963694-1796071989535-452274386.jpeg",
+      "originalName": "1765118963694.jpeg",
+      "fileSize": "62 KB",
+      "mimeType": "image/jpeg",
+      "uploadDate": "2026-11-30",
+      "isPrimaryCV": false,
+      "description": "Certificat délivré par Oracle University"
+    },
+    {
+      "id": "doc-1795989884023",
+      "title": "CV – Hamza Baadi",
+      "category": "CV",
+      "filename": "CV_Hamza_Baadi-4-1795989883976-308677584.pdf",
+      "originalName": "CV_Hamza_Baadi-4.pdf",
+      "fileSize": "176 KB",
+      "mimeType": "application/pdf",
+      "uploadDate": "2026-11-29",
+      "isPrimaryCV": true,
+      "description": "CV – Hamza Baadi"
+    },
+    {
+      "id": "doc-cv-default",
+      "title": "CV - Hamza Baadi (Ingénieur IA)",
+      "category": "CV",
+      "filename": "CV_Hamza_Baadi.pdf",
+      "originalName": "CV_Hamza_Baadi.pdf",
+      "fileSize": "185 KB",
+      "mimeType": "application/pdf",
+      "uploadDate": "2026-11-20",
+      "isPrimaryCV": false,
+      "description": "Curriculum Vitae complet détaillant les projets NLP, Vision et compétences full-stack."
+    },
+    {
+      "id": "doc-cert-1",
+      "title": "Certificat Deep Learning Specialization",
+      "category": "Certificat",
+      "filename": "certificat_deep_learning.pdf",
+      "originalName": "DeepLearning_Specialization.pdf",
+      "fileSize": "320 KB",
+      "mimeType": "application/pdf",
+      "uploadDate": "2026-10-15",
+      "isPrimaryCV": false,
+      "description": "Spécialisation complète en réseaux profonds, CNN, RNN et optimisation."
+    },
+    {
+      "id": "doc-report-nlp",
+      "title": "Rapport Technique - Analyse de Sentiments NLP",
+      "category": "Rapport",
+      "filename": "rapport_projet_nlp.pdf",
+      "originalName": "Rapport_Technique_NLP_Sentiment.pdf",
+      "fileSize": "1.2 MB",
+      "mimeType": "application/pdf",
+      "uploadDate": "2026-11-22",
+      "isPrimaryCV": false,
+      "description": "Étude comparative LinearSVC vs Naive Bayes sur le corpus IMDb (50k avis)."
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-1796071524448",
+      "title": "Cinema Nova — Plateforme de réservation de cinéma en ligne",
+      "category": "Développement Web Full-Stack",
+      "description": "Conception et développement d'une plateforme web complète de réservation de billets de cinéma (« Cinema Nova ») selon les méthodologies 2TUP et Agile Scrum.\r\n\r\nFonctionnalités clés :\r\n\r\n    Espace Client : Création de compte sécurisée (JWT), recherche et filtrage des films (titre, genre, date), sélection interactive des sièges par séance et gestion des réservations.\r\n\r\n    Paiement Multi-devises : Intégration du paiement par carte bancaire via Stripe ainsi que par cryptomonnaies (Bitcoin / ETH).\r\n\r\n    Espace Administrateur : Tableau de bord analytique (KPIs, taux d'occupation) et gestion complète (CRUD) des films, des salles, des séances et suivi des réservations.",
+      "tags": [
+        "React.js",
+        "Node.js",
+        "Express.js",
+        "PostgreSQL",
+        "Neon",
+        "Stripe",
+        "JWT",
+        "UML"
+      ],
+      "image": "/uploads/Picture-1796071524439-16334277.png",
+      "githubUrl": "",
+      "demoUrl": "",
+      "documentId": "",
+      "featured": false
+    },
+    {
+      "id": "proj-1796067797960",
+      "title": "Détection de la rétinopathie diabétique par Deep Learning",
+      "category": "Computer Vision / Deep Learning",
+      "description": "Développement d’un système intelligent de détection de la rétinopathie diabétique à partir d’images du fond d’œil, basé sur des techniques de Deep Learning et de Vision par Ordinateur. Le système permet de classifier les images rétiniennes selon 5 niveaux de gravité et de fournir les résultats avec leurs probabilités de prédiction.",
+      "tags": [
+        "Python",
+        "PyTorch",
+        "EfficientNet-B3",
+        "Deep Learning",
+        "Computer Vision",
+        "Focal Loss",
+        "WeightedRandomSampler",
+        "Mixed Precision Training",
+        "Streamlit"
+      ],
+      "image": "/uploads/1-1796067797931-939891006.jpeg",
+      "githubUrl": "",
+      "demoUrl": "",
+      "documentId": "",
+      "featured": false
+    }
+  ],
+  "certificates": [
+    {
+      "id": "cert-1796071989558",
+      "title": "Oracle Cloud Infrastructure 2025 Certified AI Foundations Associate",
+      "issuer": "Oracle University",
+      "date": "2025",
+      "credentialUrl": "",
+      "documentId": "doc-1796071989557",
+      "skills": [
+        "Artificial Intelligence (AI)",
+        "Machine Learning",
+        "Deep Learning",
+        "Generative AI",
+        "Large Language Models (LLMs)"
+      ]
+    }
+  ],
+  "experiences": [
+    {
+      "id": "exp-1795993022919",
+      "role": "Stagiaire développeur full stack",
+      "company": "Direction régionale du conseil agricole (DRCA)",
+      "location": "Maroc",
+      "period": "17 juillet – 15 septembre [2026]",
+      "description": "Développement d’une plateforme de gestion des marchés pour la Direction régionale du conseil agricole.",
+      "highlights": []
+    },
+    {
+      "id": "exp-1795992935486",
+      "role": "Stagiaire développeur backend",
+      "company": "NeuralMobi, Royaume-Uni",
+      "location": "Maroc",
+      "period": "Juillet – octobre [2025]",
+      "description": "Stage de trois mois consacré au développement backend.",
+      "highlights": []
+    },
+    {
+      "id": "exp-1795992502689",
+      "role": "Stagiaire en administration systèmes",
+      "company": "Eurocatel, Témara",
+      "location": "Maroc",
+      "period": "Avril – juin [2024]",
+      "description": "- Découverte et configuration de Windows Server dans un environnement d’entreprise.",
+      "highlights": []
+    },
+    {
+      "id": "exp-1795992448265",
+      "role": "Stagiaire en observation – Fibre optique",
+      "company": "Karam Partner",
+      "location": "Casablance",
+      "period": "Juillet – septembre 2023",
+      "description": "Stage d’observation consacré à la découverte de la fibre optique et de ses installations. Observation des étapes de déploiement et de raccordement.",
+      "highlights": []
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-1795990483450",
+      "degree": "3ᵉ année du cycle ingénieur en ingénierie logicielle et intelligence artificielle",
+      "institution": "3ᵉ année du cycle ingénieur en ingénierie logicielle et intelligence artificielle",
+      "period": "Depuis 2024 – en cours",
+      "description": "Formation d’ingénieur spécialisée en ingénierie logicielle et intelligence artificielle., spécialité Intelligence artificielle (IA) ."
+    },
+    {
+      "id": "edu-1795990365448",
+      "degree": "Diplôme universitaire de technologie (DUT) en réseaux informatiques",
+      "institution": "Diplôme universitaire de technologie (DUT) en réseaux informatiques",
+      "period": "2022–2024",
+      "description": "2022–2024"
+    },
+    {
+      "id": "edu-1795990285075",
+      "degree": "Baccalauréat en sciences physiques",
+      "institution": "Lycée Hassan Ier khenifra",
+      "period": "2022",
+      "description": "Formation secondaire en sciences physiques."
+    }
+  ],
+  "messages": []
+}
