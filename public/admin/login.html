@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion Administration — Portfolio Hamza Baadi</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              dark: '#080C14',
+              card: '#0F1626',
+              accent: '#6366F1'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-[#080C14] text-slate-100 font-sans min-h-screen flex items-center justify-center p-4">
+
+  <!-- Background decorative glows -->
+  <div class="fixed top-1/4 left-1/3 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="fixed bottom-1/4 right-1/3 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+  <div class="relative w-full max-w-md bg-[#0F1626] border border-slate-800 rounded-2xl p-8 shadow-2xl space-y-6">
+    
+    <!-- Header -->
+    <div class="text-center space-y-2">
+      <div class="inline-flex w-14 h-14 rounded-2xl bg-indigo-600/20 text-indigo-400 items-center justify-center text-2xl border border-indigo-500/30">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h1 class="text-2xl font-bold text-white tracking-tight">Espace Administrateur</h1>
+      <p class="text-xs text-slate-400">Gérez vos documents, projets et certifications</p>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="login-alert" class="hidden text-xs p-3.5 rounded-xl border font-medium"></div>
+
+    <!-- Form -->
+    <form id="login-form" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Identifiant</label>
+        <div class="relative">
+          <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-500 text-xs"></i>
+          <input type="text" id="username" required autocomplete="username" placeholder="Votre identifiant" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500 transition">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1.5">Mot de passe</label>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-500 text-xs"></i>
+          <input type="password" id="password" required autocomplete="current-password" placeholder="Votre mot de passe" class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500 transition">
+        </div>
+      </div>
+
+      <button type="submit" id="login-btn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+        <span>Se connecter</span>
+        <i class="fa-solid fa-arrow-right text-xs"></i>
+      </button>
+    </form>
+
+    <!-- Return to Portfolio -->
+    <div class="pt-2 text-center border-t border-slate-800">
+      <a href="/" class="text-xs text-slate-400 hover:text-indigo-400 transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-arrow-left text-[10px]"></i>
+        <span>Retour au Portfolio public</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    // Check if already logged in
+    fetch('/api/auth/check')
+      .then(res => res.json())
+      .then(data => {
+        if (data.authenticated) {
+          window.location.href = '/admin/index.html';
+        }
+      });
+
+    const form = document.getElementById('login-form');
+    const alertBox = document.getElementById('login-alert');
+    const btn = document.getElementById('login-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Connexion...';
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          alertBox.className = 'text-xs p-3.5 rounded-xl border font-medium bg-emerald-950 border-emerald-800 text-emerald-300';
+          alertBox.textContent = 'Connexion réussie ! Redirection en cours...';
+          alertBox.classList.remove('hidden');
+          setTimeout(() => {
+            window.location.href = '/admin/index.html';
+          }, 600);
+        } else {
+          alertBox.className = 'text-xs p-3.5 rounded-xl border font-medium bg-red-950 border-red-800 text-red-300';
+          alertBox.textContent = data.error || 'Identifiant ou mot de passe incorrect.';
+          alertBox.classList.remove('hidden');
+          btn.disabled = false;
+          btn.innerHTML = '<span>Se connecter</span> <i class="fa-solid fa-arrow-right text-xs"></i>';
+        }
+      } catch (err) {
+        alertBox.className = 'text-xs p-3.5 rounded-xl border font-medium bg-red-950 border-red-800 text-red-300';
+        alertBox.textContent = 'Erreur réseau de connexion.';
+        alertBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.innerHTML = '<span>Se connecter</span> <i class="fa-solid fa-arrow-right text-xs"></i>';
+      }
+    });
+  </script>
+</body>
+</html>

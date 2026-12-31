@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hamza Baadi — Ingénieur en Intelligence Artificielle</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              dark: '#080C14',
+              card: '#0F1626',
+              cardBorder: '#1F293D',
+              accent: '#6366F1',
+              accentHover: '#4F46E5',
+              cyan: '#38BDF8',
+              glow: 'rgba(99, 102, 241, 0.15)'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="bg-[#080C14] text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-300">
+
+  <!-- ========================================== -->
+  <!-- HEADER & NAVIGATION                        -->
+  <!-- ========================================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-[#080C14]/80 backdrop-blur-md border-b border-slate-800/80 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Logo -->
+      <a href="#home" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-400 p-[2px] transition group-hover:scale-105">
+          <div class="w-full h-full bg-[#0F1626] rounded-[10px] flex items-center justify-center font-extrabold text-indigo-400">
+            HB
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-bold text-lg text-white tracking-tight group-hover:text-indigo-400 transition" id="nav-name">Hamza Baadi</span>
+          <span class="text-xs text-slate-400 font-mono -mt-1" id="nav-title">AI Engineer</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#home" class="hover:text-indigo-400 transition nav-link active" data-i18n="nav.home">Home</a>
+        <a href="#about" class="hover:text-indigo-400 transition nav-link" data-i18n="nav.about">About</a>
+        <a href="#skills" class="hover:text-indigo-400 transition nav-link" data-i18n="nav.skills">Skills</a>
+        <a href="#projects" class="hover:text-indigo-400 transition nav-link" data-i18n="nav.projects">Projects</a>
+        <a href="#certificates" class="hover:text-indigo-400 transition nav-link" data-i18n="nav.certificates">Certificates</a>
+        <a href="#experience" class="hover:text-indigo-400 transition nav-link" data-i18n="nav.experience">Experience</a>
+        <a href="#documents" class="hover:text-indigo-400 transition nav-link flex items-center gap-1.5 text-cyan-400">
+          <i class="fa-solid fa-file-pdf text-xs"></i>
+          <span data-i18n="nav.documents">Documents & CV</span>
+        </a>
+        <a href="#contact" class="hover:text-indigo-400 transition nav-link" data-i18n="nav.contact">Contact</a>
+      </nav>
+
+      <!-- Right Actions (Lang, Theme, Admin Link) -->
+      <div class="flex items-center gap-3">
+        
+        <!-- Language Switcher -->
+        <div class="flex items-center bg-slate-900 border border-slate-700/60 rounded-full p-1 text-xs font-semibold">
+          <button id="lang-fr" class="px-2.5 py-1 rounded-full bg-indigo-600 text-white transition">FR</button>
+          <button id="lang-en" class="px-2.5 py-1 rounded-full text-slate-400 hover:text-white transition">EN</button>
+        </div>
+
+        <!-- Light / Dark Mode Toggle -->
+        <button id="theme-toggle" class="p-2 rounded-full bg-slate-900 border border-slate-700/60 text-slate-300 hover:text-amber-400 transition text-sm">
+          <i class="fa-solid fa-sun"></i>
+        </button>
+
+        <!-- Admin Dashboard Access Button -->
+        <a href="/admin/login.html" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-600 hover:text-white text-xs font-semibold transition group shadow-sm">
+          <i class="fa-solid fa-lock text-[11px] group-hover:scale-110 transition"></i>
+          <span>Admin</span>
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" class="lg:hidden p-2 text-slate-300 hover:text-white">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-[#0F1626] border-b border-slate-800 px-6 py-5 space-y-3">
+      <a href="#home" class="block text-slate-200 hover:text-indigo-400 py-1" data-i18n="nav.home">Home</a>
+      <a href="#about" class="block text-slate-200 hover:text-indigo-400 py-1" data-i18n="nav.about">About</a>
+      <a href="#skills" class="block text-slate-200 hover:text-indigo-400 py-1" data-i18n="nav.skills">Skills</a>
+      <a href="#projects" class="block text-slate-200 hover:text-indigo-400 py-1" data-i18n="nav.projects">Projects</a>
+      <a href="#certificates" class="block text-slate-200 hover:text-indigo-400 py-1" data-i18n="nav.certificates">Certificates</a>
+      <a href="#experience" class="block text-slate-200 hover:text-indigo-400 py-1" data-i18n="nav.experience">Experience</a>
+      <a href="#documents" class="block text-cyan-400 font-semibold py-1 flex items-center gap-2">
+        <i class="fa-solid fa-file-pdf"></i>
+        <span data-i18n="nav.documents">Documents & CV</span>
+      </a>
+      <a href="#contact" class="block text-slate-200 hover:text-indigo-400 py-1" data-i18n="nav.contact">Contact</a>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- HERO SECTION (Identique à la capture)      -->
+  <!-- ========================================== -->
+  <section id="home" class="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
+    
+    <!-- Background Glows -->
+    <div class="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/3 right-10 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Left Column: Content -->
+        <div class="lg:col-span-7 space-y-7">
+          
+          <!-- Badge Header -->
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-indigo-500/30 text-indigo-300 text-xs font-semibold tracking-wider uppercase">
+            <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+            <span id="hero-badge">ARTIFICIAL INTELLIGENCE ENGINEER • MOROCCO</span>
+          </div>
+
+          <!-- Main Catchphrase -->
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.15]" id="hero-headline">
+            I build intelligent systems that serve the real world.
+          </h1>
+
+          <!-- Subheadline -->
+          <p class="text-lg text-slate-300 font-normal leading-relaxed max-w-2xl" id="hero-subheadline">
+            Hamza Baadi — applied AI, NLP, computer vision, and full-stack development.
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#projects" class="px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold flex items-center gap-2.5 shadow-lg shadow-indigo-600/25 transition duration-200">
+              <span data-i18n="hero.exploreProjects">Explore projects</span>
+              <i class="fa-solid fa-arrow-down text-sm"></i>
+            </a>
+
+            <!-- Download CV Button (relié dynamiquement au fichier backend) -->
+            <a href="/api/cv" id="hero-cv-btn" target="_blank" class="px-7 py-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-white font-semibold flex items-center gap-2.5 transition duration-200 hover:border-slate-500 group">
+              <i class="fa-solid fa-download text-slate-400 group-hover:text-indigo-400 transition"></i>
+              <span data-i18n="hero.downloadCV">Download my CV</span>
+            </a>
+          </div>
+
+          <!-- Tags Badges (comme sur la photo) -->
+          <div class="pt-3">
+            <div class="flex flex-wrap gap-2" id="hero-tags-container">
+              <!-- Dynamically populated from API -->
+              <span class="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-300 text-xs font-medium">Python</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-300 text-xs font-medium">IA</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-300 text-xs font-medium">ML & DL</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-300 text-xs font-medium">Computer Vision</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-300 text-xs font-medium">LLM & RAG</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-300 text-xs font-medium">Full Stack</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-300 text-xs font-medium">Freelance</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-300 text-xs font-medium">CDI</span>
+            </div>
+          </div>
+
+          <!-- Social Links -->
+          <div class="flex items-center gap-3 pt-2">
+            <a href="https://linkedin.com" id="social-linkedin" target="_blank" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:bg-indigo-600 transition">
+              <i class="fa-brands fa-linkedin-in"></i>
+            </a>
+            <a href="https://github.com/BaadiHamza" id="social-github" target="_blank" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition">
+              <i class="fa-brands fa-github"></i>
+            </a>
+            <a href="mailto:Hamzabaadi428@gmail.com" id="social-email" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:bg-cyan-600 transition">
+              <i class="fa-solid fa-envelope"></i>
+            </a>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Hero Image Card (style photo de l'utilisateur) -->
+        <div class="lg:col-span-5 relative flex justify-center">
+          <div class="relative w-full max-w-md">
+            
+            <!-- Glow background -->
+            <div class="absolute -inset-1.5 bg-gradient-to-r from-indigo-500 to-cyan-500 rounded-[2.5rem] blur opacity-25 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+
+            <!-- Image Container -->
+            <div class="relative rounded-[2rem] overflow-hidden bg-slate-900 border border-slate-800 shadow-2xl">
+              <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" 
+                   alt="Hamza Baadi - AI Engineer" 
+                   id="hero-img"
+                   class="w-full h-[450px] object-cover object-center transform hover:scale-105 transition duration-500">
+              
+              <!-- Floating Overlay Badge -->
+              <div class="absolute bottom-4 left-4 right-4 bg-slate-900/90 backdrop-blur-md border border-slate-700/80 p-4 rounded-xl flex items-center justify-between shadow-xl">
+                <div>
+                  <h4 id="hero-card-name" class="text-white font-bold text-sm">Hamza Baadi</h4>
+                  <p id="hero-card-role" class="text-xs text-indigo-400 font-medium">Applied AI & Machine Learning</p>
+                </div>
+                <div id="hero-availability" class="flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-950/80 border border-emerald-800/80 px-2.5 py-1 rounded-full">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span id="hero-availability-text">Available</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- ABOUT SECTION                              -->
+  <!-- ========================================== -->
+  <section id="about" class="py-20 border-t border-slate-800/60 bg-[#0B101D]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <h2 class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3" data-i18n="about.tag">À propos</h2>
+        <h3 class="text-3xl sm:text-4xl font-extrabold text-white" data-i18n="about.title">Créer de la valeur grâce à l'Intelligence Artificielle</h3>
+        <p class="mt-4 text-slate-300 leading-relaxed" id="about-text">
+          Passionné par l'apprentissage automatique, les modèles de fondation et l'ingénierie logicielle. Je m'attache à transformer des recherches complexes en applications fiables, utilisables et directement impactantes pour le monde réel.
+        </p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div class="bg-[#0F1626] border border-slate-800 p-6 rounded-2xl text-center hover:border-indigo-500/50 transition">
+          <div class="text-3xl sm:text-4xl font-extrabold text-indigo-400" id="stat-exp">2+</div>
+          <div class="text-xs sm:text-sm text-slate-400 font-medium mt-1" data-i18n="about.statExp">Années d'Expérience</div>
+        </div>
+        <div class="bg-[#0F1626] border border-slate-800 p-6 rounded-2xl text-center hover:border-indigo-500/50 transition">
+          <div class="text-3xl sm:text-4xl font-extrabold text-cyan-400" id="stat-projects">12+</div>
+          <div class="text-xs sm:text-sm text-slate-400 font-medium mt-1" data-i18n="about.statProj">Projets IA Réalisés</div>
+        </div>
+        <div class="bg-[#0F1626] border border-slate-800 p-6 rounded-2xl text-center hover:border-indigo-500/50 transition">
+          <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400" id="stat-certs">8+</div>
+          <div class="text-xs sm:text-sm text-slate-400 font-medium mt-1" data-i18n="about.statCerts">Certifications Spécialisées</div>
+        </div>
+        <div class="bg-[#0F1626] border border-slate-800 p-6 rounded-2xl text-center hover:border-indigo-500/50 transition">
+          <div class="text-3xl sm:text-4xl font-extrabold text-purple-400" id="stat-score">89.1%</div>
+          <div class="text-xs sm:text-sm text-slate-400 font-medium mt-1" data-i18n="about.statScore">Score F1 Précision Modèle</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- SKILLS SECTION                             -->
+  <!-- ========================================== -->
+  <section id="skills" class="py-20 border-t border-slate-800/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <h2 class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3" data-i18n="skills.tag">Compétences</h2>
+        <h3 class="text-3xl sm:text-4xl font-extrabold text-white" data-i18n="skills.title">Stack Technique & Expertises</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Category 1: AI & Machine Learning -->
+        <div class="bg-[#0F1626] border border-slate-800 p-8 rounded-2xl hover:border-indigo-500/50 transition">
+          <div class="w-12 h-12 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-xl mb-6">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <h4 class="text-xl font-bold text-white mb-3">Machine Learning & Deep Learning</h4>
+          <p class="text-sm text-slate-400 mb-6">Algorithmes supervisés et non-supervisés, réseaux de neurones profonds, évaluation statistique rigoureuse.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-pill">PyTorch</span>
+            <span class="skill-pill">Scikit-Learn</span>
+            <span class="skill-pill">TensorFlow</span>
+            <span class="skill-pill">LinearSVC / SVM</span>
+            <span class="skill-pill">Random Forest</span>
+            <span class="skill-pill">XGBoost</span>
+          </div>
+        </div>
+
+        <!-- Category 2: NLP & LLMs -->
+        <div class="bg-[#0F1626] border border-slate-800 p-8 rounded-2xl hover:border-cyan-500/50 transition">
+          <div class="w-12 h-12 rounded-xl bg-cyan-600/20 text-cyan-400 flex items-center justify-center text-xl mb-6">
+            <i class="fa-solid fa-comments"></i>
+          </div>
+          <h4 class="text-xl font-bold text-white mb-3">NLP & LLM Architectures</h4>
+          <p class="text-sm text-slate-400 mb-6">Traitement du langage naturel, analyse de sentiments, modèles d'attention, RAG et vectorisation avancée.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-pill">TF-IDF N-grams</span>
+            <span class="skill-pill">Transformers</span>
+            <span class="skill-pill">BERT / RoBERTa</span>
+            <span class="skill-pill">LangChain</span>
+            <span class="skill-pill">ChromaDB</span>
+            <span class="skill-pill">Sentiment Analysis</span>
+          </div>
+        </div>
+
+        <!-- Category 3: Full-Stack & MLOps -->
+        <div class="bg-[#0F1626] border border-slate-800 p-8 rounded-2xl hover:border-purple-500/50 transition">
+          <div class="w-12 h-12 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center text-xl mb-6">
+            <i class="fa-solid fa-code"></i>
+          </div>
+          <h4 class="text-xl font-bold text-white mb-3">Full Stack & Déploiement</h4>
+          <p class="text-sm text-slate-400 mb-6">Développement d'interfaces ergonomiques, APIs REST performantes et industrialisation des modèles.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="skill-pill">Node.js / Express</span>
+            <span class="skill-pill">Python / FastAPI</span>
+            <span class="skill-pill">Streamlit</span>
+            <span class="skill-pill">Tailwind CSS</span>
+            <span class="skill-pill">Docker & Git</span>
+            <span class="skill-pill">REST APIs</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- PROJECTS SECTION                           -->
+  <!-- ========================================== -->
+  <section id="projects" class="py-20 border-t border-slate-800/60 bg-[#0B101D]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-14">
+        <div>
+          <h2 class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3" data-i18n="projects.tag">Portfolio</h2>
+          <h3 class="text-3xl sm:text-4xl font-extrabold text-white" data-i18n="projects.title">Projets Récents & Réalisations</h3>
+        </div>
+        
+        <!-- Filter Tabs -->
+        <div class="flex items-center gap-2 mt-6 md:mt-0 overflow-x-auto pb-2">
+          <button class="project-filter-btn active" data-filter="all">Tous</button>
+          <button class="project-filter-btn" data-filter="NLP & LLM">NLP & LLM</button>
+          <button class="project-filter-btn" data-filter="Computer Vision">Computer Vision</button>
+          <button class="project-filter-btn" data-filter="Full Stack">Full Stack</button>
+        </div>
+      </div>
+
+      <!-- Projects Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="projects-container">
+        <!-- Dynamically loaded from /api/portfolio -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- CERTIFICATES SECTION                       -->
+  <!-- ========================================== -->
+  <section id="certificates" class="py-20 border-t border-slate-800/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <h2 class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3" data-i18n="certificates.tag">Reconnaissances</h2>
+        <h3 class="text-3xl sm:text-4xl font-extrabold text-white" data-i18n="certificates.title">Certifications Professionnelles</h3>
+        <p class="mt-4 text-slate-300">Validation officielle des compétences techniques en IA et génie logiciel.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="certificates-container">
+        <!-- Dynamically loaded from /api/portfolio -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- EXPERIENCE & EDUCATION TIMELINE            -->
+  <!-- ========================================== -->
+  <section id="experience" class="py-20 border-t border-slate-800/60 bg-[#0B101D]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        
+        <!-- Experience Column -->
+        <div>
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center">
+              <i class="fa-solid fa-briefcase"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-white" data-i18n="exp.title">Expérience Professionnelle</h3>
+          </div>
+
+          <div class="space-y-8 relative before:absolute before:inset-0 before:left-5 before:w-0.5 before:bg-slate-800" id="experience-container">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Education Column -->
+        <div>
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-10 h-10 rounded-xl bg-cyan-600/20 text-cyan-400 flex items-center justify-center">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-white" data-i18n="edu.title">Formation & Diplômes</h3>
+          </div>
+
+          <div class="space-y-8 relative before:absolute before:inset-0 before:left-5 before:w-0.5 before:bg-slate-800" id="education-container">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- DOCUMENTS & RESSOURCES SECTION (Crucial !)  -->
+  <!-- ========================================== -->
+  <section id="documents" class="py-20 border-t border-slate-800/60 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-14">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/80 border border-cyan-800 text-cyan-400 text-xs font-semibold mb-3">
+            <i class="fa-solid fa-folder-open"></i>
+            <span data-i18n="docs.badge">Espace Téléchargement</span>
+          </div>
+          <h3 class="text-3xl sm:text-4xl font-extrabold text-white" data-i18n="docs.title">Documents & Justificatifs Officiels</h3>
+          <p class="mt-3 text-slate-300 max-w-2xl" data-i18n="docs.subtitle">
+            Téléchargez ou consultez en ligne mon CV à jour, rapports de projets et certificats académiques gérés directement depuis l'espace admin.
+          </p>
+        </div>
+
+        <!-- Bouton direct CV Principal -->
+        <div class="mt-6 md:mt-0">
+          <a href="/api/cv" target="_blank" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold flex items-center gap-3 shadow-lg shadow-indigo-500/20 transition">
+            <i class="fa-solid fa-file-arrow-down text-lg"></i>
+            <span>Télécharger le CV Actif (PDF)</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Documents Table / Grid -->
+      <div class="bg-[#0F1626] border border-slate-800 rounded-2xl overflow-hidden shadow-xl" id="documents-card">
+        <div class="divide-y divide-slate-800/80" id="documents-list">
+          <!-- Dynamically populated from /api/portfolio -->
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- CONTACT SECTION                            -->
+  <!-- ========================================== -->
+  <section id="contact" class="py-20 border-t border-slate-800/60 bg-[#0B101D]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        
+        <!-- Left Contact Info -->
+        <div class="lg:col-span-5 space-y-6">
+          <h2 class="text-xs font-bold text-indigo-400 uppercase tracking-widest" data-i18n="contact.tag">Contact</h2>
+          <h3 class="text-3xl sm:text-4xl font-extrabold text-white" data-i18n="contact.title">Discutons de vos projets en IA</h3>
+          <p class="text-slate-300 leading-relaxed" data-i18n="contact.desc">
+            Vous avez une opportunité (CDI, Stage de fin d'études, mission Freelance) ou souhaitez échanger autour d'un pipeline NLP ou Computer Vision ? N'hésitez pas à me contacter directement.
+          </p>
+
+          <div class="space-y-4 pt-4">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <div>
+                <div class="text-xs text-slate-400 font-medium">Email</div>
+                <a href="mailto:Hamzabaadi428@gmail.com" class="text-white font-semibold hover:text-indigo-400 transition" id="contact-email">Hamzabaadi428@gmail.com</a>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-cyan-600/20 text-cyan-400 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-location-dot"></i>
+              </div>
+              <div>
+                <div class="text-xs text-slate-400 font-medium">Localisation</div>
+                <div class="text-white font-semibold" id="contact-location">Maroc • Disponible en mobilité / remote</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Contact Form -->
+        <div class="lg:col-span-7">
+          <form id="contact-form" class="bg-[#0F1626] border border-slate-800 p-8 rounded-2xl shadow-xl space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Votre Nom</label>
+                <input type="text" name="name" required placeholder="ex. Sarah Dupont" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Votre Email</label>
+                <input type="email" name="email" required placeholder="sarah@entreprise.com" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-2">Sujet</label>
+              <input type="text" name="subject" placeholder="Opportunité Ingénieur IA / Collaboration" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-2">Message</label>
+              <textarea name="message" rows="5" required placeholder="Bonjour Hamza, nous avons consulté votre portfolio et souhaitons échanger..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"></textarea>
+            </div>
+
+            <button type="submit" id="contact-submit-btn" class="w-full py-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Envoyer le Message</span>
+            </button>
+            <div id="contact-alert" class="hidden text-sm p-4 rounded-xl font-medium"></div>
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- FOOTER                                     -->
+  <!-- ========================================== -->
+  <footer class="py-10 border-t border-slate-800 bg-[#080C14] text-slate-400 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        © 2026 <span class="text-white font-semibold">Hamza Baadi</span> — Tous droits réservés.
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="#home" class="hover:text-white transition">Haut de page</a>
+        <a href="/admin/login.html" class="text-indigo-400 hover:text-indigo-300 transition flex items-center gap-1">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Espace Administrateur</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- INTERACTIVE CHATBOT (Chat with my assistant) -->
+  <!-- ========================================== -->
+  <div class="fixed bottom-6 right-6 z-40">
+    <!-- Chat Button -->
+    <button id="chatbot-toggle-btn" class="px-5 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold flex items-center gap-3 shadow-2xl shadow-indigo-600/50 hover:scale-105 transition duration-200 border border-indigo-400/30">
+      <i class="fa-solid fa-comment-dots text-lg"></i>
+      <span class="text-sm">Chat with my assistant</span>
+    </button>
+
+    <!-- Chat Modal Window -->
+    <div id="chatbot-modal" class="hidden fixed bottom-24 right-6 w-96 max-w-[calc(100vw-3rem)] h-[500px] bg-[#0F1626] border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden z-50">
+      
+      <!-- Chat Header -->
+      <div class="bg-slate-900/90 border-b border-slate-800 px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">
+            IA
+          </div>
+          <div>
+            <h5 class="text-sm font-bold text-white leading-none">Assistant Virtuel</h5>
+            <span class="text-[11px] text-emerald-400 flex items-center gap-1 mt-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> En ligne
+            </span>
+          </div>
+        </div>
+        <button id="chatbot-close-btn" class="text-slate-400 hover:text-white text-sm p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Chat Messages Container -->
+      <div id="chatbot-messages" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs leading-relaxed">
+        <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl rounded-tl-none text-slate-200 max-w-[85%]">
+          Bonjour ! Je suis l'assistant interactif de <b>Hamza Baadi</b>. Posez-moi une question sur ses <b>projets NLP</b>, son <b>CV</b> ou ses <b>compétences</b> !
+        </div>
+      </div>
+
+      <!-- Quick prompts -->
+      <div class="px-3 py-2 bg-slate-900/50 border-t border-slate-800 flex gap-1.5 overflow-x-auto text-[11px]">
+        <button class="quick-chat-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 hover:text-white hover:bg-indigo-600 transition">📄 CV ?</button>
+        <button class="quick-chat-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 hover:text-white hover:bg-indigo-600 transition">🎬 Projet NLP ?</button>
+        <button class="quick-chat-btn whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 hover:text-white hover:bg-indigo-600 transition">📬 Contact ?</button>
+      </div>
+
+      <!-- Chat Input -->
+      <form id="chatbot-form" class="p-3 bg-slate-900 border-t border-slate-800 flex gap-2">
+        <input type="text" id="chatbot-input" placeholder="Posez une question..." class="flex-1 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+        <button type="submit" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Document Preview Modal -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0F1626] border border-slate-700 w-full max-w-4xl h-[85vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-6 py-4 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+        <h4 class="text-white font-bold text-sm flex items-center gap-2" id="preview-modal-title">
+          <i class="fa-solid fa-file-pdf text-red-400"></i> Aperçu du document
+        </h4>
+        <div class="flex items-center gap-3">
+          <a href="#" id="preview-modal-download" download class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500 flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i> Télécharger
+          </a>
+          <button id="preview-modal-close" class="text-slate-400 hover:text-white text-base">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-950 p-2">
+        <iframe id="preview-modal-iframe" src="" class="w-full h-full rounded-lg border-0"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="/js/main.js"></script>
+</body>
+</html>

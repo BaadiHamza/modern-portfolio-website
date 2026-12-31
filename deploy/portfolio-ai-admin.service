@@ -1,0 +1,20 @@
+[Unit]
+Description=Hamza Baadi Portfolio
+After=network.target
+
+[Service]
+Type=simple
+User=portfolio
+Group=portfolio
+WorkingDirectory=/opt/portfolio-ai-admin
+EnvironmentFile=/etc/portfolio-ai-admin.env
+ExecStart=/usr/bin/node /opt/portfolio-ai-admin/server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/portfolio-ai-admin
+
+[Install]
+WantedBy=multi-user.target

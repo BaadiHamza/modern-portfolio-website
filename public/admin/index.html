@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de Bord Admin — Portfolio Hamza Baadi</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              dark: '#080C14',
+              card: '#0F1626',
+              accent: '#6366F1'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-[#080C14] text-slate-100 font-sans min-h-screen flex flex-col antialiased">
+
+  <!-- Top Navbar -->
+  <header class="bg-[#0F1626] border-b border-slate-800 px-6 py-4 flex items-center justify-between sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md">
+        <i class="fa-solid fa-gauge-high"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-white text-base">Back-Office Administration</h1>
+        <p class="text-xs text-slate-400">Gestion de documents, projets & profil</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <a href="/" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-2 transition">
+        <i class="fa-solid fa-arrow-up-right-from-square text-xs text-indigo-400"></i>
+        <span>Voir le Portfolio public</span>
+      </a>
+
+      <button id="logout-btn" class="px-3.5 py-1.5 rounded-xl bg-red-950/80 border border-red-800 text-red-300 hover:bg-red-900 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Déconnexion</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+    
+    <!-- Sidebar -->
+    <aside class="w-full md:w-64 bg-[#0B101D] border-r border-slate-800/80 p-4 shrink-0 flex flex-col justify-between">
+      <nav class="space-y-1 text-sm font-medium">
+        <button class="admin-nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition" data-tab="tab-overview">
+          <i class="fa-solid fa-chart-pie w-5 text-indigo-400"></i>
+          <span>Vue d'ensemble</span>
+        </button>
+
+        <button class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition text-slate-300 hover:bg-slate-900" data-tab="tab-documents">
+          <i class="fa-solid fa-folder-open w-5 text-cyan-400"></i>
+          <span>Documents & CV</span>
+          <span class="ml-auto bg-cyan-950 text-cyan-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-cyan-800" id="badge-docs-count">0</span>
+        </button>
+
+        <button class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition text-slate-300 hover:bg-slate-900" data-tab="tab-projects">
+          <i class="fa-solid fa-laptop-code w-5 text-purple-400"></i>
+          <span>Projets</span>
+          <span class="ml-auto bg-purple-950 text-purple-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-purple-800" id="badge-projects-count">0</span>
+        </button>
+
+        <button class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition text-slate-300 hover:bg-slate-900" data-tab="tab-certificates">
+          <i class="fa-solid fa-award w-5 text-amber-400"></i>
+          <span>Certifications</span>
+        </button>
+
+        <button class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition text-slate-300 hover:bg-slate-900" data-tab="tab-timeline">
+          <i class="fa-solid fa-briefcase w-5 text-emerald-400"></i>
+          <span>Parcours (Exp/Edu)</span>
+        </button>
+
+        <button class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition text-slate-300 hover:bg-slate-900" data-tab="tab-profile">
+          <i class="fa-solid fa-user-pen w-5 text-blue-400"></i>
+          <span>Profil & Bio</span>
+        </button>
+
+        <button class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition text-slate-300 hover:bg-slate-900" data-tab="tab-messages">
+          <i class="fa-solid fa-envelope w-5 text-pink-400"></i>
+          <span>Messages reçus</span>
+          <span class="ml-auto bg-pink-950 text-pink-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-pink-800 hidden" id="badge-unread-msgs">0</span>
+        </button>
+
+        <button class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition text-slate-300 hover:bg-slate-900" data-tab="tab-security">
+          <i class="fa-solid fa-key w-5 text-slate-400"></i>
+          <span>Sécurité</span>
+        </button>
+      </nav>
+
+      <!-- Admin Status Info -->
+      <div class="p-3 bg-slate-900/60 border border-slate-800 rounded-xl mt-6 text-xs text-slate-400">
+        <div class="flex items-center gap-2 text-white font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Connecté : admin</span>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1">Serveur local actif</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 bg-[#080C14] p-6 lg:p-8 overflow-y-auto">
+      
+      <!-- Toast Alert Notification -->
+      <div id="toast-alert" class="hidden fixed top-24 right-8 z-50 p-4 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 max-w-sm transition duration-300"></div>
+
+      <!-- ============================================== -->
+      <!-- TAB 1: OVERVIEW                                -->
+      <!-- ============================================== -->
+      <section id="tab-overview" class="admin-tab-content space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Tableau de bord</h2>
+          <p class="text-xs text-slate-400">Aperçu rapide de l'activité et des ressources du portfolio</p>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-[#0F1626] border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-400 font-medium">Documents & Fichiers</div>
+              <div class="text-2xl font-extrabold text-cyan-400 mt-1" id="ov-docs">0</div>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-cyan-600/20 text-cyan-400 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-file-pdf"></i>
+            </div>
+          </div>
+
+          <div class="bg-[#0F1626] border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-400 font-medium">Projets en ligne</div>
+              <div class="text-2xl font-extrabold text-indigo-400 mt-1" id="ov-projects">0</div>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-laptop-code"></i>
+            </div>
+          </div>
+
+          <div class="bg-[#0F1626] border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-400 font-medium">Certifications</div>
+              <div class="text-2xl font-extrabold text-amber-400 mt-1" id="ov-certs">0</div>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-award"></i>
+            </div>
+          </div>
+
+          <div class="bg-[#0F1626] border border-slate-800 p-5 rounded-2xl flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-400 font-medium">Messages non lus</div>
+              <div class="text-2xl font-extrabold text-pink-400 mt-1" id="ov-msgs">0</div>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-pink-600/20 text-pink-400 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-inbox"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- CV Status Banner -->
+        <div class="bg-gradient-to-r from-indigo-950/80 to-slate-900 border border-indigo-700/50 p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl">
+              <i class="fa-solid fa-file-invoice"></i>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-indigo-300 uppercase tracking-wider">CV Principal en ligne</div>
+              <h4 class="text-base font-bold text-white" id="ov-primary-cv-title">Chargement...</h4>
+              <p class="text-xs text-slate-400" id="ov-primary-cv-details">Accessible via le bouton "Download my CV"</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <a href="/api/cv" target="_blank" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-2 transition">
+              <i class="fa-solid fa-download"></i> Télécharger
+            </a>
+            <button onclick="switchTab('tab-documents')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-2 transition">
+              <i class="fa-solid fa-arrow-up-from-bracket"></i> Remplacer le CV
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 2: DOCUMENTS & CV (CRUCIAL)                -->
+      <!-- ============================================== -->
+      <section id="tab-documents" class="admin-tab-content hidden space-y-8">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-white">Gestionnaire de Documents</h2>
+            <p class="text-xs text-slate-400">Ajoutez votre CV, rapports, attestations et certificats téléchargeables</p>
+          </div>
+        </div>
+
+        <!-- Upload Form Box -->
+        <div class="bg-[#0F1626] border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-xl">
+          <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
+            <span>Téléverser un nouveau document (PDF, DOCX, Image)</span>
+          </h3>
+
+          <form id="upload-doc-form" class="space-y-5" enctype="multipart/form-data">
+            
+            <!-- File input area -->
+            <div class="border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-900/50" id="drop-zone">
+              <input type="file" name="file" id="doc-file-input" required accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.zip" class="hidden">
+              <div class="space-y-2" id="drop-zone-content">
+                <i class="fa-solid fa-file-circle-plus text-4xl text-indigo-400"></i>
+                <div class="text-sm font-semibold text-white">Glissez-déposez votre document ici, ou <span class="text-indigo-400 underline">parcourez</span></div>
+                <div class="text-xs text-slate-400">Formats supportés : PDF, DOC, DOCX, PNG, JPG (jusqu'à 25 Mo)</div>
+              </div>
+              <div id="file-selected-name" class="hidden text-sm font-bold text-emerald-400 mt-2 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check-circle"></i>
+                <span id="selected-filename-text"></span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Titre du document</label>
+                <input type="text" name="title" required placeholder="ex. CV Hamza Baadi 2026" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Catégorie</label>
+                <select name="category" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+                  <option value="CV">Curriculum Vitae (CV)</option>
+                  <option value="Certificat">Certificat / Diplôme</option>
+                  <option value="Rapport">Rapport de Projet / Thèse</option>
+                  <option value="Attestation">Attestation / Recommandation</option>
+                  <option value="Autre">Autre document</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Description (facultative)</label>
+              <input type="text" name="description" placeholder="Courte description pour les recruteurs..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <div class="flex items-center gap-3">
+              <input type="checkbox" name="isPrimaryCV" id="isPrimaryCV" value="true" class="w-4 h-4 rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500">
+              <label for="isPrimaryCV" class="text-xs font-medium text-slate-300 cursor-pointer">
+                Définir ce document comme le <b class="text-indigo-400">CV Principal Actif</b> (celui téléchargé depuis le bouton "Download my CV")
+              </label>
+            </div>
+
+            <button type="submit" id="upload-doc-btn" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center gap-2 shadow-lg shadow-indigo-600/30">
+              <i class="fa-solid fa-upload"></i>
+              <span>Téléverser le document</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Documents List Table -->
+        <div class="bg-[#0F1626] border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+          <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+            <h3 class="font-bold text-white text-sm">Documents enregistrés sur le serveur</h3>
+          </div>
+          <div class="divide-y divide-slate-800" id="admin-docs-table">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 3: PROJECTS                                -->
+      <!-- ============================================== -->
+      <section id="tab-projects" class="admin-tab-content hidden space-y-8">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Gestion des Projets</h2>
+          <p class="text-xs text-slate-400">Ajoutez de nouvelles réalisations, images, liens GitHub et documents rattachés</p>
+        </div>
+
+        <!-- Add Project Form -->
+        <div class="bg-[#0F1626] border border-slate-800 p-6 rounded-2xl shadow-xl">
+          <h3 class="text-base font-bold text-white mb-4">Ajouter un nouveau projet</h3>
+          <form id="add-project-form" class="space-y-4" enctype="multipart/form-data">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Titre du projet</label>
+                <input type="text" name="title" required placeholder="ex. Classification NLP Sentiments IMDb" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Catégorie</label>
+                <input type="text" name="category" placeholder="NLP & LLM / Computer Vision / Full Stack" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Description détaillée</label>
+              <textarea name="description" rows="3" required placeholder="Objectifs, architecture et résultats clés..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Technologies (séparées par des virgules)</label>
+                <input type="text" name="tags" placeholder="Python, Scikit-Learn, Streamlit, TF-IDF" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Image d'illustration (Fichier ou URL)</label>
+                <input type="file" name="imageFile" accept="image/*" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Lien GitHub</label>
+                <input type="url" name="githubUrl" placeholder="https://github.com/..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Lien Démo / Déploiement</label>
+                <input type="text" name="demoUrl" placeholder="http://... ou #" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Document rattaché (Rapport PDF)</label>
+                <select name="documentId" id="project-doc-select" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+                  <option value="">-- Aucun document rattaché --</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> Ajouter le projet
+            </button>
+          </form>
+        </div>
+
+        <!-- Projects Grid List -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="admin-projects-list">
+          <!-- Dynamically populated -->
+        </div>
+
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 4: CERTIFICATES                            -->
+      <!-- ============================================== -->
+      <section id="tab-certificates" class="admin-tab-content hidden space-y-8">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Gestion des Certifications</h2>
+          <p class="text-xs text-slate-400">Ajoutez vos diplômes et certificats officiels avec justificatifs PDF</p>
+        </div>
+
+        <div class="bg-[#0F1626] border border-slate-800 p-6 rounded-2xl shadow-xl">
+          <h3 class="text-base font-bold text-white mb-4">Ajouter un certificat</h3>
+          <form id="add-cert-form" class="space-y-4" enctype="multipart/form-data">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Nom de la certification</label>
+                <input type="text" name="title" required placeholder="ex. Deep Learning Specialization" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Organisme émetteur</label>
+                <input type="text" name="issuer" required placeholder="ex. Coursera / DeepLearning.AI" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Année d'obtention</label>
+                <input type="text" name="date" placeholder="2025" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Compétences validées</label>
+                <input type="text" name="skills" placeholder="Transformers, PyTorch, CNN" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-indigo-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Justificatif PDF (Optionnel)</label>
+                <input type="file" name="certFile" accept=".pdf,image/*" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+              </div>
+            </div>
+
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> Enregistrer le certificat
+            </button>
+          </form>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="admin-certs-list">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 5: TIMELINE (EXP / EDU)                    -->
+      <!-- ============================================== -->
+      <section id="tab-timeline" class="admin-tab-content hidden space-y-8">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Parcours : Expériences & Formations</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          <!-- Experience Add Form -->
+          <div class="bg-[#0F1626] border border-slate-800 p-6 rounded-2xl space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-briefcase text-indigo-400"></i> Ajouter une Expérience
+            </h3>
+            <form id="add-exp-form" class="space-y-3">
+              <input type="text" name="role" required placeholder="Intitulé du poste (ex. Ingénieur IA)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+              <input type="text" name="company" required placeholder="Entreprise / Organisation" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+              <input type="text" name="period" placeholder="Période (ex. 2024 - 2025)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+              <textarea name="description" rows="2" placeholder="Description générale des responsabilités..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"></textarea>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Ajouter Expérience</button>
+            </form>
+
+            <div class="space-y-3 pt-3 border-t border-slate-800" id="admin-exp-list"></div>
+          </div>
+
+          <!-- Education Add Form -->
+          <div class="bg-[#0F1626] border border-slate-800 p-6 rounded-2xl space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-cyan-400"></i> Ajouter une Formation
+            </h3>
+            <form id="add-edu-form" class="space-y-3">
+              <input type="text" name="degree" required placeholder="Diplôme (ex. Ingénieur en IA)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+              <input type="text" name="institution" required placeholder="Établissement / Université" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+              <input type="text" name="period" placeholder="Période (ex. 2021 - 2026)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+              <textarea name="description" rows="2" placeholder="Détails du cursus..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"></textarea>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">Ajouter Formation</button>
+            </form>
+
+            <div class="space-y-3 pt-3 border-t border-slate-800" id="admin-edu-list"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 6: PROFILE                                 -->
+      <!-- ============================================== -->
+      <section id="tab-profile" class="admin-tab-content hidden space-y-8">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Profil & Informations Publiques</h2>
+          <p class="text-xs text-slate-400">Mettez à jour le titre, votre bio et les statistiques affichées sur le portfolio</p>
+        </div>
+
+        <form id="edit-profile-form" class="bg-[#0F1626] border border-slate-800 p-6 sm:p-8 rounded-2xl space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Nom complet</label>
+              <input type="text" id="prof-name" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Badge Hero (en haut)</label>
+              <input type="text" id="prof-badge" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Titre principal (Headline)</label>
+            <input type="text" id="prof-headline" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Sous-titre (Subheadline)</label>
+            <input type="text" id="prof-subheadline" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Bio / À propos</label>
+            <textarea id="prof-about" rows="3" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Lieu</label><input type="text" id="prof-location" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"></div>
+            <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Photo du profil (depuis votre ordinateur)</label><input type="file" id="prof-photo-file" accept="image/png,image/jpeg,image/webp,image/gif" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"><img id="prof-photo-preview" alt="Aperçu de la photo du profil" class="hidden mt-3 w-24 h-24 rounded-xl object-cover border border-slate-700"></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Années d’expérience</label><input type="text" id="prof-stat-exp" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"></div>
+            <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Nombre de projets</label><input type="number" id="prof-stat-projects" min="0" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"></div>
+            <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Nombre de certificats</label><input type="number" id="prof-stat-certs" min="0" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"></div>
+            <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Score affiché</label><input type="text" id="prof-stat-score" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs"></div>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" id="prof-available" class="accent-indigo-500"> Disponible pour de nouvelles opportunités</label>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tags de compétences (séparés par des virgules)</label>
+            <input type="text" id="prof-tags" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Email de contact</label>
+              <input type="email" id="prof-email" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">GitHub URL</label>
+              <input type="url" id="prof-github" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">LinkedIn URL</label>
+              <input type="url" id="prof-linkedin" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+            </div>
+          </div>
+
+          <button type="submit" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i> Enregistrer les modifications
+          </button>
+        </form>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 7: MESSAGES                                -->
+      <!-- ============================================== -->
+      <section id="tab-messages" class="admin-tab-content hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Boîte de réception</h2>
+          <p class="text-xs text-slate-400">Messages envoyés par les visiteurs depuis le formulaire de contact</p>
+        </div>
+
+        <div class="bg-[#0F1626] border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+          <div class="divide-y divide-slate-800" id="admin-messages-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- TAB 8: SECURITY                                -->
+      <!-- ============================================== -->
+      <section id="tab-security" class="admin-tab-content hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Sécurité du compte Admin</h2>
+          <p class="text-xs text-slate-400">Modifiez votre mot de passe d'administration</p>
+        </div>
+
+        <form id="change-password-form" class="bg-[#0F1626] border border-slate-800 p-6 rounded-2xl max-w-md space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Mot de passe actuel</label>
+            <input type="password" id="current-password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Nouveau mot de passe</label>
+            <input type="password" id="new-password" required minlength="12" autocomplete="new-password" placeholder="Au moins 12 caractères" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs">
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+            Mettre à jour le mot de passe
+          </button>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
