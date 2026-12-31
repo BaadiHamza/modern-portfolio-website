@@ -569,13 +569,16 @@ function setupForms() {
           method: 'POST',
           body: formData
         });
+        const data = await res.json().catch(() => ({}));
         if (res.ok) {
           showToast('Projet ajouté avec succès !', 'success');
           projForm.reset();
           await refreshAdminData();
+        } else {
+          showToast(data.error || `Erreur ajout projet (${res.status})`, 'error');
         }
-      } catch (e) {
-        showToast('Erreur ajout projet', 'error');
+      } catch (err) {
+        showToast('Erreur réseau lors de l’ajout du projet', 'error');
       }
     });
   }

@@ -432,7 +432,9 @@ app.post('/api/admin/projects', requireAuth, upload.single('imageFile'), (req, r
   };
 
   db.projects.unshift(newProject);
-  writeDB(db);
+  if (!writeDB(db)) {
+    return res.status(500).json({ error: 'Impossible d’enregistrer le projet. Vérifiez les droits d’écriture du stockage.' });
+  }
 
   res.json({ success: true, project: newProject });
 });
