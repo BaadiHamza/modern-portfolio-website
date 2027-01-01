@@ -108,7 +108,6 @@ app.use(session({
 }));
 
 // Fichiers statiques
-app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(UPLOADS_DIR));
 app.get('/uploads/:filename', async (req, res) => {
   if (!hasSupabase) return res.status(404).send('Fichier introuvable.');
@@ -187,6 +186,13 @@ function requireAuth(req, res, next) {
   }
   return res.status(401).json({ error: 'Accès non autorisé. Veuillez vous connecter.' });
 }
+
+app.get('/admin/index.html', (req, res) => {
+  if (!req.session || !req.session.isAdmin) return res.redirect('/admin/login.html');
+  res.sendFile(path.join(__dirname, 'public', 'admin', 'index.html'));
+});
+
+app.use(express.static(path.join(__dirname, 'public')));
 
 // ==========================================
 // ROUTES PUBLIQUES

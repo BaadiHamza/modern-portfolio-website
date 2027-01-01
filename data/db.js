@@ -82,7 +82,7 @@ const defaultData = {
       email: 'mailto:Hamzabaadi428@gmail.com'
     },
     stats: {
-      projectsCount: 12,
+      projectsCount: 10,
       certificatesCount: 8,
       experienceYears: '2+',
       accuracyScore: '89.2%'
