@@ -31,7 +31,14 @@ async function supabaseRequest(url, options = {}) {
     const details = await response.text().catch(() => '');
     throw new Error(`Supabase ${response.status}: ${details.slice(0, 400)}`);
   }
-  return response.status === 204 ? null : response.json();
+  if (response.status === 204) return null;
+  const responseText = await response.text();
+  if (!responseText.trim()) return null;
+  try {
+    return JSON.parse(responseText);
+  } catch (error) {
+    throw new Error(`Réponse JSON invalide de Supabase : ${error.message}`);
+  }
 }
 
 async function readSupabaseData() {
