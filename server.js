@@ -4,21 +4,21 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const bcrypt = require('bcryptjs');
-const { readDB, writeDB } = require('./data/db');
+const { readDB, writeDB, initDB, hasSupabase, supabaseUrl, supabaseSecretKey, supabaseBucket } = require('./data/db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const PORTFOLIO_DATA_DIR = process.env.PORTFOLIO_DATA_DIR
   ? path.resolve(process.env.PORTFOLIO_DATA_DIR)
-  : __dirname;
+  : (hasSupabase && process.env.NODE_ENV === 'production' ? '/tmp/portfolio-ai-admin' : __dirname);
 
 if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
   throw new Error('SESSION_SECRET doit être configuré en production.');
 }
-if (process.env.NODE_ENV === 'production' && !process.env.PORTFOLIO_DATA_DIR) {
+if (process.env.NODE_ENV === 'production' && !process.env.PORTFOLIO_DATA_DIR && !hasSupabase) {
   throw new Error('PORTFOLIO_DATA_DIR doit pointer vers un stockage persistant en production.');
 }
-if (process.env.NODE_ENV === 'production' && /^\/(tmp|var\/tmp)(\/|$)/.test(path.resolve(PORTFOLIO_DATA_DIR))) {
+if (process.env.NODE_ENV === 'production' && !hasSupabase && /^\/(tmp|var\/tmp)(\/|$)/.test(path.resolve(PORTFOLIO_DATA_DIR))) {
   console.warn('ATTENTION : PORTFOLIO_DATA_DIR pointe vers un dossier temporaire. Les ajouts seront perdus au redémarrage. Sur Render, montez un disque persistant sur /var/data et définissez PORTFOLIO_DATA_DIR=/var/data.');
 }
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
@@ -110,6 +110,75 @@ app.use(session({
 // Fichiers statiques
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(UPLOADS_DIR));
+app.get('/uploads/:filename', async (req, res) => {
+  if (!hasSupabase) return res.status(404).send('Fichier introuvable.');
+  const objectPath = req.params.filename.split('/').map(encodeURIComponent).join('/');
+  res.redirect(`${supabaseUrl}/storage/v1/object/public/${supabaseBucket}/${objectPath}`);
+});
+
+async function uploadPersistentFile(file) {
+  if (!file || !hasSupabase) return true;
+  try {
+    const response = await fetch(`${supabaseUrl}/storage/v1/object/${supabaseBucket}/${encodeURIComponent(file.filename)}`, {
+      method: 'POST',
+      headers: {
+        apikey: supabaseSecretKey,
+        'Content-Type': file.mimetype || 'application/octet-stream',
+        'x-upsert': 'true',
+        'Cache-Control': '3600'
+      },
+      body: fs.readFileSync(file.path)
+    });
+    if (!response.ok) {
+      console.error('Supabase Storage upload failed:', response.status, (await response.text()).slice(0, 300));
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error('Supabase Storage upload failed:', error.message);
+    return false;
+  }
+}
+
+async function deletePersistentFile(filename) {
+  if (!filename || !hasSupabase) return true;
+  try {
+    const response = await fetch(`${supabaseUrl}/storage/v1/object/${supabaseBucket}`, {
+      method: 'DELETE',
+      headers: { apikey: supabaseSecretKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prefixes: [filename] })
+    });
+    if (!response.ok && response.status !== 404) {
+      console.error('Supabase Storage delete failed:', response.status, (await response.text()).slice(0, 300));
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error('Supabase Storage delete failed:', error.message);
+    return false;
+  }
+}
+
+async function ensureSeedUploadsInSupabase() {
+  if (!hasSupabase || !fs.existsSync(SEED_UPLOADS_DIR)) return;
+  for (const filename of fs.readdirSync(SEED_UPLOADS_DIR)) {
+    const filePath = path.join(SEED_UPLOADS_DIR, filename);
+    if (!fs.statSync(filePath).isFile()) continue;
+    try {
+      const remotePath = `${supabaseUrl}/storage/v1/object/public/${supabaseBucket}/${encodeURIComponent(filename)}`;
+      const check = await fetch(remotePath, { method: 'HEAD' });
+      if (check.ok) continue;
+      const file = {
+        filename,
+        path: filePath,
+        mimetype: filename.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream'
+      };
+      if (!(await uploadPersistentFile(file))) throw new Error(`Impossible de transférer le fichier initial ${filename}.`);
+    } catch (error) {
+      throw new Error(`Initialisation Supabase Storage : ${error.message}`);
+    }
+  }
+}
 
 // Middleware d'authentification Admin
 function requireAuth(req, res, next) {
@@ -126,7 +195,7 @@ function requireAuth(req, res, next) {
 app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
 
 // 1. Obtenir toutes les données du portfolio
-app.get('/api/portfolio', (req, res) => {
+app.get('/api/portfolio', async (req, res) => {
   const db = readDB();
   const primaryCV = db.documents.find(d => d.isPrimaryCV) || db.documents.find(d => d.category === 'CV') || null;
 
@@ -159,7 +228,7 @@ app.get('/api/portfolio', (req, res) => {
 });
 
 // 2. Téléchargement direct du CV
-app.get('/api/cv', (req, res) => {
+app.get('/api/cv', async (req, res) => {
   const db = readDB();
   const cvDoc = db.documents.find(d => d.isPrimaryCV) || db.documents.find(d => d.category === 'CV');
   if (cvDoc) {
@@ -167,12 +236,15 @@ app.get('/api/cv', (req, res) => {
     if (fs.existsSync(filePath)) {
       return res.download(filePath, cvDoc.originalName || cvDoc.filename);
     }
+    if (hasSupabase) {
+      return res.redirect(`${supabaseUrl}/storage/v1/object/public/${supabaseBucket}/${encodeURIComponent(cvDoc.filename)}`);
+    }
   }
   res.status(404).send('CV non disponible. Veuillez contacter l\'administrateur.');
 });
 
 // 3. Formulaire de contact public
-app.post('/api/contact', (req, res) => {
+app.post('/api/contact', async (req, res) => {
   const { name, email, subject, message } = req.body;
   if (!name || !email || !message) {
     return res.status(400).json({ error: 'Nom, email et message requis.' });
@@ -190,13 +262,13 @@ app.post('/api/contact', (req, res) => {
   };
 
   db.messages.unshift(newMsg);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
 
   res.json({ success: true, message: 'Votre message a bien été envoyé ! Merci.' });
 });
 
 // 4. Chatbot Assistant ("Chat with my assistant")
-app.post('/api/chat', (req, res) => {
+app.post('/api/chat', async (req, res) => {
   const { message } = req.body;
   if (!message) return res.status(400).json({ reply: 'Bonjour ! Comment puis-je vous aider ?' });
 
@@ -229,7 +301,7 @@ app.post('/api/chat', (req, res) => {
 // ==========================================
 
 // Connexion
-app.post('/api/auth/login', limitLoginAttempts, (req, res) => {
+app.post('/api/auth/login', limitLoginAttempts, async (req, res) => {
   const { username, password } = req.body;
   const db = readDB();
 
@@ -252,7 +324,7 @@ app.post('/api/auth/login', limitLoginAttempts, (req, res) => {
 });
 
 // Vérifier l'état de la session
-app.get('/api/auth/check', (req, res) => {
+app.get('/api/auth/check', async (req, res) => {
   if (req.session && req.session.isAdmin) {
     return res.json({ authenticated: true, username: req.session.username });
   }
@@ -260,7 +332,7 @@ app.get('/api/auth/check', (req, res) => {
 });
 
 // Déconnexion
-app.post('/api/auth/logout', (req, res) => {
+app.post('/api/auth/logout', async (req, res) => {
   req.session.destroy(err => {
     if (err) return res.status(500).json({ error: 'Erreur lors de la déconnexion.' });
     res.json({ success: true, message: 'Déconnexion réussie.' });
@@ -268,7 +340,7 @@ app.post('/api/auth/logout', (req, res) => {
 });
 
 // Changement de mot de passe admin
-app.post('/api/auth/change-password', requireAuth, (req, res) => {
+app.post('/api/auth/change-password', requireAuth, async (req, res) => {
   const { currentPassword, newPassword } = req.body;
   if (!currentPassword || !newPassword || newPassword.length < 12) {
     return res.status(400).json({ error: 'Le nouveau mot de passe doit comporter au moins 12 caractères.' });
@@ -280,7 +352,7 @@ app.post('/api/auth/change-password', requireAuth, (req, res) => {
   }
 
   db.admin.passwordHash = bcrypt.hashSync(newPassword, 10);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, message: 'Mot de passe mis à jour avec succès.' });
 });
 
@@ -289,7 +361,7 @@ app.post('/api/auth/change-password', requireAuth, (req, res) => {
 // ==========================================
 
 // 1. Vue d'ensemble / Stats
-app.get('/api/admin/overview', requireAuth, (req, res) => {
+app.get('/api/admin/overview', requireAuth, async (req, res) => {
   const db = readDB();
   const unreadCount = db.messages.filter(m => !m.read).length;
   res.json({
@@ -303,27 +375,33 @@ app.get('/api/admin/overview', requireAuth, (req, res) => {
 });
 
 // 2. Mise à jour du profil
-app.put('/api/admin/profile', requireAuth, (req, res) => {
+app.put('/api/admin/profile', requireAuth, async (req, res) => {
   const db = readDB();
   db.profile = { ...db.profile, ...req.body };
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, profile: db.profile });
 });
 
-app.post('/api/admin/profile/photo', requireAuth, upload.single('photo'), (req, res) => {
+app.post('/api/admin/profile/photo', requireAuth, upload.single('photo'), async (req, res) => {
   if (!req.file || !req.file.mimetype.startsWith('image/')) {
     return res.status(400).json({ error: 'Veuillez sélectionner une image valide.' });
   }
+  if (!(await uploadPersistentFile(req.file))) {
+    return res.status(502).json({ error: 'La photo n’a pas pu être envoyée vers Supabase Storage.' });
+  }
   const db = readDB();
   db.profile.photoUrl = `/uploads/${req.file.filename}`;
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, photoUrl: db.profile.photoUrl });
 });
 
 // 3. Gestion des documents (Upload CV, Certificat, Rapport, etc.)
-app.post('/api/admin/documents', requireAuth, upload.single('file'), (req, res) => {
+app.post('/api/admin/documents', requireAuth, upload.single('file'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'Veuillez sélectionner un fichier à uploader.' });
+  }
+  if (!(await uploadPersistentFile(req.file))) {
+    return res.status(502).json({ error: 'Le document n’a pas pu être envoyé vers Supabase Storage.' });
   }
 
   const { title, category, description, isPrimaryCV } = req.body;
@@ -354,12 +432,12 @@ app.post('/api/admin/documents', requireAuth, upload.single('file'), (req, res) 
   };
 
   db.documents.unshift(newDoc);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
 
   res.json({ success: true, document: newDoc });
 });
 
-app.put('/api/admin/documents/:id', requireAuth, (req, res) => {
+app.put('/api/admin/documents/:id', requireAuth, async (req, res) => {
   const db = readDB();
   const doc = db.documents.find(d => d.id === req.params.id);
   if (!doc) return res.status(404).json({ error: 'Document introuvable.' });
@@ -369,49 +447,55 @@ app.put('/api/admin/documents/:id', requireAuth, (req, res) => {
     category: category ?? doc.category,
     description: description ?? doc.description
   });
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, document: doc });
 });
 
 // Définir un document comme CV principal
-app.post('/api/admin/documents/:id/set-primary', requireAuth, (req, res) => {
+app.post('/api/admin/documents/:id/set-primary', requireAuth, async (req, res) => {
   const db = readDB();
   const doc = db.documents.find(d => d.id === req.params.id);
   if (!doc) return res.status(404).json({ error: 'Document introuvable.' });
 
   db.documents.forEach(d => { d.isPrimaryCV = false; });
   doc.isPrimaryCV = true;
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
 
   res.json({ success: true, message: 'Ce document est désormais le CV principal actif.' });
 });
 
 // Supprimer un document
-app.delete('/api/admin/documents/:id', requireAuth, (req, res) => {
+app.delete('/api/admin/documents/:id', requireAuth, async (req, res) => {
   const db = readDB();
   const idx = db.documents.findIndex(d => d.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Document introuvable.' });
 
   const doc = db.documents[idx];
+  if (!(await deletePersistentFile(doc.filename))) {
+    return res.status(502).json({ error: 'Le document n’a pas pu être supprimé de Supabase Storage.' });
+  }
   const filePath = path.join(UPLOADS_DIR, doc.filename);
   if (fs.existsSync(filePath)) {
     try { fs.unlinkSync(filePath); } catch (e) { console.error('Erreur suppression fichier:', e); }
   }
 
   db.documents.splice(idx, 1);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
 
   res.json({ success: true, message: 'Document supprimé.' });
 });
 
 // 4. Gestion des Projets
-app.post('/api/admin/projects', requireAuth, upload.single('imageFile'), (req, res) => {
+app.post('/api/admin/projects', requireAuth, upload.single('imageFile'), async (req, res) => {
   const { title, category, description, tags, githubUrl, demoUrl, documentId, featured } = req.body;
   if (!title || !description) {
     return res.status(400).json({ error: 'Titre et description requis.' });
   }
 
   const db = readDB();
+  if (req.file && !(await uploadPersistentFile(req.file))) {
+    return res.status(502).json({ error: 'L’image n’a pas pu être envoyée vers Supabase Storage.' });
+  }
   let imageUrl = req.body.imageUrl || 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80';
   if (req.file) {
     imageUrl = `/uploads/${req.file.filename}`;
@@ -435,17 +519,20 @@ app.post('/api/admin/projects', requireAuth, upload.single('imageFile'), (req, r
   };
 
   db.projects.unshift(newProject);
-  if (!writeDB(db)) {
+  if (!(await writeDB(db))) {
     return res.status(500).json({ error: 'Impossible d’enregistrer le projet. Vérifiez les droits d’écriture du stockage.' });
   }
 
   res.json({ success: true, project: newProject });
 });
 
-app.put('/api/admin/projects/:id', requireAuth, upload.single('imageFile'), (req, res) => {
+app.put('/api/admin/projects/:id', requireAuth, upload.single('imageFile'), async (req, res) => {
   const db = readDB();
   const project = db.projects.find(p => p.id === req.params.id);
   if (!project) return res.status(404).json({ error: 'Projet introuvable.' });
+  if (req.file && !(await uploadPersistentFile(req.file))) {
+    return res.status(502).json({ error: 'L’image n’a pas pu être envoyée vers Supabase Storage.' });
+  }
   const { title, category, description, tags, githubUrl, demoUrl, documentId, imageUrl } = req.body;
   Object.assign(project, {
     title: title ?? project.title,
@@ -457,26 +544,35 @@ app.put('/api/admin/projects/:id', requireAuth, upload.single('imageFile'), (req
     documentId: documentId ?? project.documentId,
     image: req.file ? `/uploads/${req.file.filename}` : (imageUrl ?? project.image)
   });
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, project });
 });
 
-app.delete('/api/admin/projects/:id', requireAuth, (req, res) => {
+app.delete('/api/admin/projects/:id', requireAuth, async (req, res) => {
   const db = readDB();
   const idx = db.projects.findIndex(p => p.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Projet introuvable.' });
 
+  const projectImage = db.projects[idx].image;
+  if (hasSupabase && projectImage?.startsWith('/uploads/')) {
+    if (!(await deletePersistentFile(projectImage.slice('/uploads/'.length)))) {
+      return res.status(502).json({ error: 'L’image n’a pas pu être supprimée de Supabase Storage.' });
+    }
+  }
   db.projects.splice(idx, 1);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, message: 'Projet supprimé.' });
 });
 
 // 5. Gestion des Certificats
-app.post('/api/admin/certificates', requireAuth, upload.single('certFile'), (req, res) => {
+app.post('/api/admin/certificates', requireAuth, upload.single('certFile'), async (req, res) => {
   const { title, issuer, date, credentialUrl, skills } = req.body;
   if (!title || !issuer) return res.status(400).json({ error: 'Titre et émetteur requis.' });
 
   const db = readDB();
+  if (req.file && !(await uploadPersistentFile(req.file))) {
+    return res.status(502).json({ error: 'Le certificat n’a pas pu être envoyé vers Supabase Storage.' });
+  }
   let documentId = req.body.documentId || '';
 
   // Si un fichier est téléversé avec le certificat
@@ -516,15 +612,18 @@ app.post('/api/admin/certificates', requireAuth, upload.single('certFile'), (req
   };
 
   db.certificates.unshift(newCert);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
 
   res.json({ success: true, certificate: newCert });
 });
 
-app.put('/api/admin/certificates/:id', requireAuth, upload.single('certFile'), (req, res) => {
+app.put('/api/admin/certificates/:id', requireAuth, upload.single('certFile'), async (req, res) => {
   const db = readDB();
   const cert = db.certificates.find(c => c.id === req.params.id);
   if (!cert) return res.status(404).json({ error: 'Certificat introuvable.' });
+  if (req.file && !(await uploadPersistentFile(req.file))) {
+    return res.status(502).json({ error: 'Le certificat n’a pas pu être envoyé vers Supabase Storage.' });
+  }
   const { title, issuer, date, credentialUrl, skills } = req.body;
   Object.assign(cert, {
     title: title ?? cert.title,
@@ -539,22 +638,22 @@ app.put('/api/admin/certificates/:id', requireAuth, upload.single('certFile'), (
     db.documents.unshift(doc);
     cert.documentId = doc.id;
   }
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, certificate: cert });
 });
 
-app.delete('/api/admin/certificates/:id', requireAuth, (req, res) => {
+app.delete('/api/admin/certificates/:id', requireAuth, async (req, res) => {
   const db = readDB();
   const idx = db.certificates.findIndex(c => c.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Certificat introuvable.' });
 
   db.certificates.splice(idx, 1);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, message: 'Certificat supprimé.' });
 });
 
 // 6. Gestion Expérience & Éducation
-app.post('/api/admin/experiences', requireAuth, (req, res) => {
+app.post('/api/admin/experiences', requireAuth, async (req, res) => {
   const { role, company, location, period, description, highlights } = req.body;
   const db = readDB();
   const parsedHl = typeof highlights === 'string'
@@ -567,28 +666,28 @@ app.post('/api/admin/experiences', requireAuth, (req, res) => {
     period, description, highlights: parsedHl
   };
   db.experiences.unshift(newExp);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, experience: newExp });
 });
 
-app.put('/api/admin/experiences/:id', requireAuth, (req, res) => {
+app.put('/api/admin/experiences/:id', requireAuth, async (req, res) => {
   const db = readDB();
   const item = db.experiences.find(e => e.id === req.params.id);
   if (!item) return res.status(404).json({ error: 'Expérience introuvable.' });
   Object.assign(item, req.body);
   if (typeof item.highlights === 'string') item.highlights = item.highlights.split('\n').map(h => h.trim()).filter(Boolean);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, experience: item });
 });
 
-app.delete('/api/admin/experiences/:id', requireAuth, (req, res) => {
+app.delete('/api/admin/experiences/:id', requireAuth, async (req, res) => {
   const db = readDB();
   db.experiences = db.experiences.filter(e => e.id !== req.params.id);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, message: 'Expérience supprimée.' });
 });
 
-app.post('/api/admin/education', requireAuth, (req, res) => {
+app.post('/api/admin/education', requireAuth, async (req, res) => {
   const { degree, institution, period, description } = req.body;
   const db = readDB();
   const newEdu = {
@@ -596,53 +695,62 @@ app.post('/api/admin/education', requireAuth, (req, res) => {
     degree, institution, period, description
   };
   db.education.unshift(newEdu);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, education: newEdu });
 });
 
-app.put('/api/admin/education/:id', requireAuth, (req, res) => {
+app.put('/api/admin/education/:id', requireAuth, async (req, res) => {
   const db = readDB();
   const item = db.education.find(e => e.id === req.params.id);
   if (!item) return res.status(404).json({ error: 'Formation introuvable.' });
   Object.assign(item, req.body);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, education: item });
 });
 
-app.delete('/api/admin/education/:id', requireAuth, (req, res) => {
+app.delete('/api/admin/education/:id', requireAuth, async (req, res) => {
   const db = readDB();
   db.education = db.education.filter(e => e.id !== req.params.id);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, message: 'Formation supprimée.' });
 });
 
 // 7. Messages
-app.get('/api/admin/messages', requireAuth, (req, res) => {
+app.get('/api/admin/messages', requireAuth, async (req, res) => {
   const db = readDB();
   res.json({ messages: db.messages });
 });
 
-app.post('/api/admin/messages/:id/mark-read', requireAuth, (req, res) => {
+app.post('/api/admin/messages/:id/mark-read', requireAuth, async (req, res) => {
   const db = readDB();
   const msg = db.messages.find(m => m.id === req.params.id);
   if (msg) msg.read = true;
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true });
 });
 
-app.delete('/api/admin/messages/:id', requireAuth, (req, res) => {
+app.delete('/api/admin/messages/:id', requireAuth, async (req, res) => {
   const db = readDB();
   db.messages = db.messages.filter(m => m.id !== req.params.id);
-  writeDB(db);
+  if (!(await writeDB(db))) return res.status(500).json({ error: 'Impossible d’enregistrer les données dans Supabase.' });
   res.json({ success: true, message: 'Message supprimé.' });
 });
 
-// Démarrage du serveur
-app.listen(PORT, () => {
+// Démarrage du serveur après l'initialisation de la base distante.
+async function startServer() {
+  await initDB();
+  await ensureSeedUploadsInSupabase();
+  app.listen(PORT, () => {
   console.log(`====================================================`);
   console.log(`🚀 Portfolio IA avec Back-office Admin démarré !`);
   console.log(`🌐 Portfolio public : http://localhost:${PORT}`);
   console.log(`🔒 Espace Admin    : http://localhost:${PORT}/admin/login.html`);
   if (process.env.NODE_ENV !== 'production') console.log('👤 Identifiants locaux par défaut : admin / admin123');
   console.log(`====================================================`);
+  });
+}
+
+startServer().catch(error => {
+  console.error('Impossible de démarrer le serveur :', error.message);
+  process.exit(1);
 });

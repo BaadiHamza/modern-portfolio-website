@@ -104,8 +104,25 @@ Le répertoire de données doit être persistant et accessible en écriture par 
 
 Ne versionnez jamais `data/database.json`, les fichiers du répertoire live `uploads/`, ni les secrets. Oracle demande une vérification de compte lors de l'inscription ; les ressources Always Free restent gratuites tant que vous ne créez pas de ressources payantes ou ne dépassez pas leurs limites.
 
-### Persistance sur Render
+### Persistance sur Render gratuit avec Supabase
 
-Le service Web gratuit Render ne conserve pas les modifications du système de fichiers après un redémarrage ou un redéploiement. Cette application écrit sa base JSON et les fichiers envoyés par l'admin sur disque ; `PORTFOLIO_DATA_DIR=/tmp/...` ne les rend donc pas persistants.
+Le disque du service Web Render gratuit est éphémère. Pour conserver les projets, documents, messages et fichiers envoyés depuis l'admin, le serveur peut utiliser Supabase comme stockage distant : la table `public.portfolio_data` conserve les données JSON et le bucket public `portfolio-uploads` conserve les fichiers du portfolio.
 
-Pour conserver les ajouts sur Render, passez le service Web à une offre compatible avec les disques persistants, ajoutez un disque monté sur `/var/data`, puis définissez `PORTFOLIO_DATA_DIR=/var/data` dans **Environment**. La base sera enregistrée dans `/var/data/database.json` et les fichiers dans `/var/data/uploads/`. Le service vérifie maintenant au démarrage qu'il n'utilise pas `/tmp` en production.
+1. Dans Supabase, crée le bucket public `portfolio-uploads`.
+2. Dans **SQL Editor**, crée la table :
+
+```sql
+create table if not exists public.portfolio_data (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.portfolio_data enable row level security;
+grant usage on schema public to service_role;
+grant all on table public.portfolio_data to service_role;
+```
+
+3. Ajoute dans Render **Environment** `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_STORAGE_BUCKET=portfolio-uploads` et `PORTFOLIO_DATA_DIR=/tmp/portfolio-ai-admin`. La clé secrète doit rester côté serveur et ne doit jamais être commitée ni exposée dans le navigateur. Le répertoire temporaire sert uniquement de cache pendant l'exécution ; Supabase reste la source persistante.
+4. Redéploie. Si la table est vide, le serveur la remplit à partir de `data/seed.json`. Les fichiers initiaux présents dans `seed-uploads/` sont copiés vers le bucket au démarrage.
+
+`PORTFOLIO_DATA_DIR` sert seulement de cache temporaire lorsque Supabase est configuré. Sans les deux variables Supabase, le serveur retombe sur le JSON local et affiche un avertissement en production ; les ajouts locaux ne sont alors pas garantis après un redéploiement Render.

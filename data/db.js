@@ -4,9 +4,48 @@ const bcrypt = require('bcryptjs');
 
 const DATA_DIR = process.env.PORTFOLIO_DATA_DIR
   ? path.resolve(process.env.PORTFOLIO_DATA_DIR)
-  : __dirname;
+  : (process.env.NODE_ENV === 'production' && process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY
+    ? '/tmp/portfolio-ai-admin'
+    : __dirname);
 const DB_PATH = path.join(DATA_DIR, 'database.json');
 const SEED_DB_PATH = path.join(__dirname, 'seed.json');
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || '';
+const SUPABASE_TABLE = 'portfolio_data';
+const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_SECRET_KEY);
+if (Boolean(SUPABASE_URL) !== Boolean(SUPABASE_SECRET_KEY)) {
+  throw new Error('Configurez ensemble SUPABASE_URL et SUPABASE_SECRET_KEY.');
+}
+let cachedData = null;
+
+async function supabaseRequest(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_SECRET_KEY,
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    }
+  });
+  if (!response.ok) {
+    const details = await response.text().catch(() => '');
+    throw new Error(`Supabase ${response.status}: ${details.slice(0, 400)}`);
+  }
+  return response.status === 204 ? null : response.json();
+}
+
+async function readSupabaseData() {
+  const rows = await supabaseRequest(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.main&select=payload`);
+  return rows[0]?.payload || null;
+}
+
+async function writeSupabaseData(data) {
+  await supabaseRequest(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=id`, {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ id: 'main', payload: data, updated_at: new Date().toISOString() })
+  });
+}
 
 // Données initiales par défaut
 const defaultData = {
@@ -193,10 +232,10 @@ const defaultData = {
   messages: []
 };
 
-// Initialisation du fichier JSON s'il n'existe pas
-function initDB() {
+// Initialise local JSON fallback, or hydrates the in-memory cache from Supabase.
+function initLocalDB() {
   if (!fs.existsSync(DB_PATH)) {
-    if (process.env.NODE_ENV === 'production' && process.env.PORTFOLIO_DATA_DIR && !process.env.ADMIN_PASSWORD) {
+    if (process.env.NODE_ENV === 'production' && process.env.PORTFOLIO_DATA_DIR && !process.env.ADMIN_PASSWORD && !hasSupabase) {
       throw new Error('ADMIN_PASSWORD doit être configuré avant la première initialisation de la base.');
     }
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -204,7 +243,7 @@ function initDB() {
     if (DB_PATH !== path.join(__dirname, 'database.json') && fs.existsSync(SEED_DB_PATH)) {
       initialData = JSON.parse(fs.readFileSync(SEED_DB_PATH, 'utf-8'));
     }
-    if (process.env.PORTFOLIO_DATA_DIR && process.env.ADMIN_PASSWORD) {
+    if (process.env.ADMIN_PASSWORD) {
       initialData.admin = {
         ...initialData.admin,
         username: process.env.ADMIN_USERNAME || initialData.admin.username || 'admin',
@@ -213,22 +252,50 @@ function initDB() {
     }
     fs.writeFileSync(DB_PATH, JSON.stringify(initialData, null, 2), 'utf-8');
   }
+  cachedData = JSON.parse(fs.readFileSync(DB_PATH, 'utf-8'));
+}
+
+async function initDB() {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(DB_PATH)) initLocalDB();
+  else cachedData = JSON.parse(fs.readFileSync(DB_PATH, 'utf-8'));
+
+  if (!hasSupabase) {
+    if (process.env.NODE_ENV === 'production') {
+      console.warn('Supabase non configuré : les données utilisent le stockage local, qui peut être éphémère sur Render.');
+    }
+    return;
+  }
+
+  const remoteData = await readSupabaseData();
+  if (remoteData) {
+    cachedData = remoteData;
+    fs.writeFileSync(DB_PATH, JSON.stringify(cachedData, null, 2), 'utf-8');
+    console.log('Base portfolio chargée depuis Supabase.');
+  } else {
+    if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_PASSWORD) {
+      throw new Error('ADMIN_PASSWORD doit être défini dans Render avant la première initialisation Supabase.');
+    }
+    await writeSupabaseData(cachedData);
+    console.log('Base portfolio initialisée dans Supabase.');
+  }
 }
 
 function readDB() {
-  initDB();
+  if (!cachedData) initLocalDB();
   try {
-    const raw = fs.readFileSync(DB_PATH, 'utf-8');
-    return JSON.parse(raw);
+    return JSON.parse(JSON.stringify(cachedData));
   } catch (err) {
     console.error('Erreur lecture DB:', err);
     return defaultData;
   }
 }
 
-function writeDB(data) {
+async function writeDB(data) {
   try {
+    if (hasSupabase) await writeSupabaseData(data);
     fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf-8');
+    cachedData = data;
     return true;
   } catch (err) {
     console.error('Erreur écriture DB:', err);
@@ -239,5 +306,9 @@ function writeDB(data) {
 module.exports = {
   readDB,
   writeDB,
-  initDB
+  initDB,
+  hasSupabase,
+  supabaseUrl: SUPABASE_URL,
+  supabaseSecretKey: SUPABASE_SECRET_KEY,
+  supabaseBucket: process.env.SUPABASE_STORAGE_BUCKET || 'portfolio-uploads'
 };
