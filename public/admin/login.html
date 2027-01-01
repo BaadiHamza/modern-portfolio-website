@@ -25,8 +25,19 @@
   
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="bg-[#080C14] text-slate-100 font-sans min-h-screen flex items-center justify-center p-4">
+
+  <div class="fixed top-4 right-4 z-10 flex items-center gap-2">
+    <div class="flex items-center bg-slate-900 border border-slate-700 rounded-full p-1 text-[10px] font-bold">
+      <button id="login-lang-fr" type="button" class="px-2 py-1 rounded-full">FR</button>
+      <button id="login-lang-en" type="button" class="px-2 py-1 rounded-full">EN</button>
+    </div>
+    <button id="login-theme-toggle" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300" aria-label="Changer le thème">
+      <i class="fa-solid fa-sun"></i>
+    </button>
+  </div>
 
   <!-- Background decorative glows -->
   <div class="fixed top-1/4 left-1/3 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none"></div>
@@ -94,10 +105,46 @@
     const alertBox = document.getElementById('login-alert');
     const btn = document.getElementById('login-btn');
 
+    const loginText = {
+      fr: ['Espace Administrateur', 'Gérez vos documents, projets et certifications', 'Identifiant', 'Mot de passe', 'Votre identifiant', 'Votre mot de passe', 'Se connecter', 'Retour au Portfolio public'],
+      en: ['Admin Area', 'Manage your documents, projects, and certificates', 'Username', 'Password', 'Your username', 'Your password', 'Sign in', 'Back to Public Portfolio']
+    };
+    const loginLabels = [...document.querySelectorAll('.relative.w-full.max-w-md label')];
+    const setLoginLanguage = language => {
+      language = language === 'en' ? 'en' : 'fr';
+      localStorage.setItem('language', language);
+      document.documentElement.lang = language;
+      const values = loginText[language];
+      document.querySelector('.relative.w-full.max-w-md h1').textContent = values[0];
+      document.querySelector('.relative.w-full.max-w-md .text-center p').textContent = values[1];
+      loginLabels.forEach((label, index) => label.textContent = values[index + 2]);
+      document.getElementById('username').placeholder = values[4];
+      document.getElementById('password').placeholder = values[5];
+      btn.querySelector('span').textContent = values[6];
+      document.querySelector('.relative.w-full.max-w-md a span').textContent = values[7];
+      document.getElementById('login-lang-fr').className = `px-2 py-1 rounded-full ${language === 'fr' ? 'bg-blue-600 text-white' : 'text-slate-400'}`;
+      document.getElementById('login-lang-en').className = `px-2 py-1 rounded-full ${language === 'en' ? 'bg-blue-600 text-white' : 'text-slate-400'}`;
+    };
+    document.getElementById('login-lang-fr').addEventListener('click', () => setLoginLanguage('fr'));
+    document.getElementById('login-lang-en').addEventListener('click', () => setLoginLanguage('en'));
+    setLoginLanguage(localStorage.getItem('language') || 'fr');
+
+    const themeButton = document.getElementById('login-theme-toggle');
+    const setLoginTheme = () => {
+      const dark = localStorage.getItem('theme') !== 'light';
+      document.documentElement.classList.toggle('dark', dark);
+      themeButton.innerHTML = `<i class="fa-solid ${dark ? 'fa-sun' : 'fa-moon'}"></i>`;
+    };
+    setLoginTheme();
+    themeButton.addEventListener('click', () => {
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+      setLoginTheme();
+    });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Connexion...';
+      btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> ${localStorage.getItem('language') === 'en' ? 'Signing in...' : 'Connexion...'}`;
 
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value.trim();
@@ -112,24 +159,24 @@
 
         if (res.ok && data.success) {
           alertBox.className = 'text-xs p-3.5 rounded-xl border font-medium bg-emerald-950 border-emerald-800 text-emerald-300';
-          alertBox.textContent = 'Connexion réussie ! Redirection en cours...';
+          alertBox.textContent = localStorage.getItem('language') === 'en' ? 'Signed in! Redirecting...' : 'Connexion réussie ! Redirection en cours...';
           alertBox.classList.remove('hidden');
           setTimeout(() => {
             window.location.href = '/admin/index.html';
           }, 600);
         } else {
           alertBox.className = 'text-xs p-3.5 rounded-xl border font-medium bg-red-950 border-red-800 text-red-300';
-          alertBox.textContent = data.error || 'Identifiant ou mot de passe incorrect.';
+          alertBox.textContent = data.error || (localStorage.getItem('language') === 'en' ? 'Incorrect username or password.' : 'Identifiant ou mot de passe incorrect.');
           alertBox.classList.remove('hidden');
           btn.disabled = false;
-          btn.innerHTML = '<span>Se connecter</span> <i class="fa-solid fa-arrow-right text-xs"></i>';
+          btn.innerHTML = `<span>${localStorage.getItem('language') === 'en' ? 'Sign in' : 'Se connecter'}</span> <i class="fa-solid fa-arrow-right text-xs"></i>`;
         }
       } catch (err) {
         alertBox.className = 'text-xs p-3.5 rounded-xl border font-medium bg-red-950 border-red-800 text-red-300';
-        alertBox.textContent = 'Erreur réseau de connexion.';
+        alertBox.textContent = localStorage.getItem('language') === 'en' ? 'Network error while signing in.' : 'Erreur réseau de connexion.';
         alertBox.classList.remove('hidden');
         btn.disabled = false;
-        btn.innerHTML = '<span>Se connecter</span> <i class="fa-solid fa-arrow-right text-xs"></i>';
+        btn.innerHTML = `<span>${localStorage.getItem('language') === 'en' ? 'Sign in' : 'Se connecter'}</span> <i class="fa-solid fa-arrow-right text-xs"></i>`;
       }
     });
   </script>

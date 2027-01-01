@@ -1,7 +1,7 @@
 // Main Portfolio JavaScript
 
 let portfolioData = null;
-let currentLanguage = 'fr';
+let currentLanguage = localStorage.getItem('language') || 'fr';
 
 const translations = {
   fr: {
@@ -70,6 +70,77 @@ const translations = {
   }
 };
 
+const portfolioEnglish = {
+  'À propos': 'About',
+  "Créer de la valeur grâce à l'Intelligence Artificielle": 'Building intelligent systems that serve the real world',
+  "Passionné par l'apprentissage automatique, les modèles de fondation et l'ingénierie logicielle. Je m'attache à transformer des recherches complexes en applications fiables, utilisables et directement impactantes pour le monde réel.": 'Passionate about machine learning, foundation models, and software engineering, I turn complex research into reliable, useful applications with real-world impact.',
+  "Années d'Expérience": 'Years of Experience',
+  'Projets IA Réalisés': 'AI Projects Delivered',
+  'Certifications Spécialisées': 'Specialized Certifications',
+  'Score F1 Précision Modèle': 'Model F1 Score',
+  'Compétences': 'Skills',
+  'Stack Technique & Expertises': 'Technical Stack & Expertise',
+  'Algorithmes supervisés et non-supervisés, réseaux de neurones profonds, évaluation statistique rigoureuse.': 'Supervised and unsupervised algorithms, deep neural networks, and rigorous statistical evaluation.',
+  "Traitement du langage naturel, analyse de sentiments, modèles d'attention, RAG et vectorisation avancée.": 'Natural language processing, sentiment analysis, attention models, RAG, and advanced vectorization.',
+  "Développement d'interfaces ergonomiques, APIs REST performantes et industrialisation des modèles.": 'Building intuitive interfaces, high-performance REST APIs, and production-ready models.',
+  'Tous': 'All',
+  'Validation officielle des compétences techniques en IA et génie logiciel.': 'Official validation of technical skills in AI and software engineering.',
+  'Téléchargez ou consultez en ligne mon CV à jour, rapports de projets et certificats académiques gérés directement depuis l’espace admin.': 'Download or preview my latest resume, project reports, and academic certificates managed through the admin panel.',
+  'Télécharger le CV Actif (PDF)': 'Download Current Resume (PDF)',
+  "Vous avez une opportunité (CDI, Stage de fin d'études, mission Freelance) ou souhaitez échanger autour d'un pipeline NLP ou Computer Vision ? N'hésitez pas à me contacter directement.": 'Have an opportunity (full-time role, end-of-studies internship, or freelance mission) or want to discuss an NLP or computer vision project? Feel free to contact me.',
+  'Votre Nom': 'Your Name',
+  'Votre Email': 'Your Email',
+  'Sujet': 'Subject',
+  'Message': 'Message',
+  'Envoyer le Message': 'Send Message',
+  '— Tous droits réservés.': '— All rights reserved.',
+  'Haut de page': 'Back to top',
+  'Espace Administrateur': 'Admin Area',
+  'Assistant Virtuel': 'Virtual Assistant',
+  'En ligne': 'Online',
+  "Bonjour ! Je suis l'assistant interactif de": 'Hi! I am the interactive assistant for',
+  'Posez-moi une question sur ses': 'Ask me about their',
+  'son': 'their',
+  'ou ses': 'or their',
+  'compétences': 'skills',
+  'Aperçu du document': 'Document Preview',
+  'Télécharger': 'Download',
+  'Chat with my assistant': 'Chat with my assistant',
+  'Disponible': 'Available',
+  'Indisponible': 'Unavailable',
+  'Localisation': 'Location',
+  'Maroc • Disponible en mobilité / remote': 'Morocco • Open to relocation / remote',
+  "L'assistant réfléchit...": 'The assistant is thinking...',
+  'Désolé, une erreur est survenue. Veuillez réessayer.': 'Sorry, something went wrong. Please try again.'
+};
+
+function captureStaticTextSources() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (!node.codexSourceText) node.codexSourceText = node.nodeValue;
+  }
+}
+
+function translatePortfolioStatic(language) {
+  captureStaticTextSources();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.parentElement?.closest('[data-i18n]')) continue;
+    const source = node.codexSourceText ?? node.nodeValue;
+    const phrase = source.trim();
+    if (!phrase) continue;
+    const translated = language === 'en' ? portfolioEnglish[phrase] : phrase;
+    if (translated) node.nodeValue = source.replace(phrase, translated);
+  }
+  document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+    if (!el.dataset.codexSourcePlaceholder) el.dataset.codexSourcePlaceholder = el.placeholder;
+    const source = el.dataset.codexSourcePlaceholder;
+    el.placeholder = language === 'en' ? (portfolioEnglish[source] || source) : source;
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initLanguage();
@@ -81,6 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // 1. Initialisation du thème Sombre / Clair
 function initTheme() {
   const toggleBtn = document.getElementById('theme-toggle');
+  if (!toggleBtn) return;
   const isDark = localStorage.getItem('theme') !== 'light';
   
   if (isDark) {
@@ -98,6 +170,12 @@ function initTheme() {
       ? '<i class="fa-solid fa-sun"></i>' 
       : '<i class="fa-solid fa-moon"></i>';
   });
+  window.addEventListener('storage', event => {
+    if (event.key !== 'theme') return;
+    const dark = event.newValue !== 'light';
+    document.documentElement.classList.toggle('dark', dark);
+    toggleBtn.innerHTML = dark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+  });
 }
 
 // 2. Gestion de la Langue FR / EN
@@ -105,20 +183,27 @@ function initLanguage() {
   const btnFr = document.getElementById('lang-fr');
   const btnEn = document.getElementById('lang-en');
 
-  btnFr.addEventListener('click', () => switchLanguage('fr'));
-  btnEn.addEventListener('click', () => switchLanguage('en'));
+  btnFr?.addEventListener('click', () => switchLanguage('fr'));
+  btnEn?.addEventListener('click', () => switchLanguage('en'));
+  switchLanguage(currentLanguage);
+  window.addEventListener('storage', event => {
+    if (event.key === 'language' && event.newValue) switchLanguage(event.newValue);
+  });
 }
 
 function switchLanguage(lang) {
+  if (!['fr', 'en'].includes(lang)) lang = 'fr';
   currentLanguage = lang;
+  localStorage.setItem('language', lang);
+  document.documentElement.lang = lang;
   const btnFr = document.getElementById('lang-fr');
   const btnEn = document.getElementById('lang-en');
 
   if (lang === 'fr') {
-    btnFr.className = 'px-2.5 py-1 rounded-full bg-indigo-600 text-white transition';
+    btnFr.className = 'px-2.5 py-1 rounded-full bg-blue-600 text-white transition';
     btnEn.className = 'px-2.5 py-1 rounded-full text-slate-400 hover:text-white transition';
   } else {
-    btnEn.className = 'px-2.5 py-1 rounded-full bg-indigo-600 text-white transition';
+    btnEn.className = 'px-2.5 py-1 rounded-full bg-blue-600 text-white transition';
     btnFr.className = 'px-2.5 py-1 rounded-full text-slate-400 hover:text-white transition';
   }
 
@@ -128,6 +213,7 @@ function switchLanguage(lang) {
       el.textContent = translations[lang][key];
     }
   });
+  translatePortfolioStatic(lang);
 }
 
 // 3. Chargement des données depuis l'API REST
@@ -142,6 +228,7 @@ async function loadPortfolioData() {
     renderExperiences(portfolioData.experiences);
     renderEducation(portfolioData.education);
     renderDocuments(portfolioData.documents, portfolioData.primaryCV);
+    translatePortfolioStatic(currentLanguage);
   } catch (err) {
     console.error('Erreur:', err);
   }

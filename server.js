@@ -18,6 +18,9 @@ if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
 if (process.env.NODE_ENV === 'production' && !process.env.PORTFOLIO_DATA_DIR) {
   throw new Error('PORTFOLIO_DATA_DIR doit pointer vers un stockage persistant en production.');
 }
+if (process.env.NODE_ENV === 'production' && /^\/(tmp|var\/tmp)(\/|$)/.test(path.resolve(PORTFOLIO_DATA_DIR))) {
+  console.warn('ATTENTION : PORTFOLIO_DATA_DIR pointe vers un dossier temporaire. Les ajouts seront perdus au redémarrage. Sur Render, montez un disque persistant sur /var/data et définissez PORTFOLIO_DATA_DIR=/var/data.');
+}
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 
 // Configuration des dossiers

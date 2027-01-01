@@ -103,3 +103,9 @@ ADMIN_PASSWORD=<mot de passe fort unique>
 Le répertoire de données doit être persistant et accessible en écriture par l'utilisateur du service. Lors de sa première initialisation, l'application copie les données publiques du portfolio depuis `data/seed.json` et `seed-uploads/`. Les messages privés ne sont pas inclus dans ces données de départ. Configurez un pare-feu et un reverse proxy HTTPS avant de rendre le site public.
 
 Ne versionnez jamais `data/database.json`, les fichiers du répertoire live `uploads/`, ni les secrets. Oracle demande une vérification de compte lors de l'inscription ; les ressources Always Free restent gratuites tant que vous ne créez pas de ressources payantes ou ne dépassez pas leurs limites.
+
+### Persistance sur Render
+
+Le service Web gratuit Render ne conserve pas les modifications du système de fichiers après un redémarrage ou un redéploiement. Cette application écrit sa base JSON et les fichiers envoyés par l'admin sur disque ; `PORTFOLIO_DATA_DIR=/tmp/...` ne les rend donc pas persistants.
+
+Pour conserver les ajouts sur Render, passez le service Web à une offre compatible avec les disques persistants, ajoutez un disque monté sur `/var/data`, puis définissez `PORTFOLIO_DATA_DIR=/var/data` dans **Environment**. La base sera enregistrée dans `/var/data/database.json` et les fichiers dans `/var/data/uploads/`. Le service vérifie maintenant au démarrage qu'il n'utilise pas `/tmp` en production.

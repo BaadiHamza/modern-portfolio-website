@@ -67,8 +67,15 @@
 
 /* Nav links active state */
 .nav-link.active {
-  color: #818CF8;
+  color: #60A5FA;
 }
+
+/* Shared blue accent palette for the public portfolio and admin. */
+.bg-indigo-600 { background-color: #2563EB !important; }
+[class~="hover:bg-indigo-500"]:hover { background-color: #1D4ED8 !important; }
+.text-indigo-400, .text-indigo-300 { color: #60A5FA !important; }
+[class~="border-indigo-500/40"], [class~="border-indigo-400/30"] { border-color: rgba(59, 130, 246, .42) !important; }
+[class~="hover:text-indigo-400"]:hover { color: #60A5FA !important; }
 
 /* Light mode overrides */
 html:not(.dark) {
@@ -108,4 +115,21 @@ html:not(.dark) .border-slate-800 {
 html:not(.dark) .bg-slate-900 {
   background-color: #F1F5F9 !important;
   border-color: #CBD5E1 !important;
+}
+html:not(.dark) aside {
+  background-color: #EAF1FB !important;
+}
+html:not(.dark) input,
+html:not(.dark) textarea,
+html:not(.dark) select {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+html:not(.dark) .admin-nav-btn:hover {
+  background-color: #DBEAFE !important;
+}
+html:not(.dark) .admin-nav-btn.active {
+  background-color: #DBEAFE !important;
+  color: #1D4ED8 !important;
 }

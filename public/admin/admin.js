@@ -6,7 +6,215 @@ let adminData = {
   messages: []
 };
 
+const adminEnglish = {
+  "Vue d'ensemble": 'Overview',
+  'Documents & CV': 'Documents & Resume',
+  'Projets': 'Projects',
+  'Certifications': 'Certifications',
+  'Parcours (Exp/Edu)': 'Experience & Education',
+  'Profil & Bio': 'Profile & Bio',
+  'Messages reçus': 'Received Messages',
+  'Sécurité': 'Security',
+  'Voir le Portfolio public': 'View Public Portfolio',
+  'Déconnexion': 'Log out',
+  'Gestion de documents, projets & profil': 'Manage documents, projects & profile',
+  'Tableau de bord': 'Dashboard',
+  "Aperçu rapide de l'activité et des ressources du portfolio": 'Quick overview of portfolio activity and resources',
+  'Documents & Fichiers': 'Documents & Files',
+  'Projets en ligne': 'Published Projects',
+  'Messages non lus': 'Unread Messages',
+  'CV Principal en ligne': 'Current Resume Online',
+  'Chargement...': 'Loading...',
+  'Accessible via le bouton "Download my CV"': 'Available from the "Download my CV" button',
+  'Remplacer le CV': 'Replace Resume',
+  'Gestionnaire de Documents': 'Document Manager',
+  'Ajoutez votre CV, rapports, attestations et certificats téléchargeables': 'Add your resume, reports, references, and certificates for download',
+  'Téléverser un nouveau document (PDF, DOCX, Image)': 'Upload a New Document (PDF, DOCX, Image)',
+  'Glissez-déposez votre document ici, ou': 'Drag and drop your document here, or',
+  'parcourez': 'browse',
+  'Formats supportés : PDF, DOC, DOCX, PNG, JPG (jusqu\'à 25 Mo)': 'Supported formats: PDF, DOC, DOCX, PNG, JPG (up to 25 MB)',
+  'Titre du document': 'Document Title',
+  'Curriculum Vitae (CV)': 'Resume (CV)',
+  'Certificat / Diplôme': 'Certificate / Degree',
+  'Rapport de Projet / Thèse': 'Project Report / Thesis',
+  'Attestation / Recommandation': 'Reference / Recommendation',
+  'Autre document': 'Other Document',
+  'Description (facultative)': 'Description (optional)',
+  'Définir ce document comme le': 'Set this document as the',
+  'CV Principal Actif': 'Current Primary Resume',
+  '(celui téléchargé depuis le bouton "Download my CV")': '(the one downloaded from the "Download my CV" button)',
+  'Documents enregistrés sur le serveur': 'Documents saved on the server',
+  'Gestion des Certifications': 'Certificate Management',
+  'Ajoutez vos diplômes et certificats officiels avec justificatifs PDF': 'Add degrees and official certificates with PDF proof',
+  'Ajouter un certificat': 'Add Certificate',
+  'Nom de la certification': 'Certificate Name',
+  'Organisme émetteur': 'Issuing Organization',
+  'Année d’obtention': 'Year Earned',
+  'Compétences validées': 'Verified Skills',
+  'Justificatif PDF (Optionnel)': 'PDF Proof (Optional)',
+  'Enregistrer le certificat': 'Save Certificate',
+  'Profil & Informations Publiques': 'Profile & Public Information',
+  'Mettez à jour le titre, votre bio et les statistiques affichées sur le portfolio': 'Update your headline, bio, and the statistics shown on the portfolio',
+  'Nom complet': 'Full Name',
+  'Badge Hero (en haut)': 'Hero Badge (top)',
+  'Titre principal (Headline)': 'Main Headline',
+  'Sous-titre (Subheadline)': 'Subtitle',
+  'Bio / À propos': 'Bio / About',
+  'Lieu': 'Location',
+  'Photo du profil (depuis votre ordinateur)': 'Profile Photo (from your computer)',
+  'Années d’expérience': 'Years of Experience',
+  'Nombre de projets': 'Number of Projects',
+  'Nombre de certificats': 'Number of Certificates',
+  'Score affiché': 'Displayed Score',
+  'Disponible pour de nouvelles opportunités': 'Available for New Opportunities',
+  'Tags de compétences (séparés par des virgules)': 'Skill Tags (comma-separated)',
+  'Email de contact': 'Contact Email',
+  'Enregistrer les modifications': 'Save Changes',
+  'Boîte de réception': 'Inbox',
+  'Messages envoyés par les visiteurs depuis le formulaire de contact': 'Messages sent by visitors through the contact form',
+  'ex. Classification NLP Sentiments IMDb': 'e.g. IMDb Sentiment Classification',
+  'NLP & LLM / Computer Vision / Full Stack': 'NLP & LLM / Computer Vision / Full Stack',
+  'Objectifs, architecture et résultats clés...': 'Goals, architecture, and key results...',
+  'Python, Scikit-Learn, Streamlit, TF-IDF': 'Python, Scikit-Learn, Streamlit, TF-IDF',
+  'http://... ou #': 'http://... or #',
+  'Courte description pour les recruteurs...': 'Short description for recruiters...',
+  'Transformers, PyTorch, CNN': 'Transformers, PyTorch, CNN',
+  'ex. CV Hamza Baadi 2026': 'e.g. Hamza Baadi Resume 2026',
+  'ex. Deep Learning Specialization': 'e.g. Deep Learning Specialization',
+  'ex. Coursera / DeepLearning.AI': 'e.g. Coursera / DeepLearning.AI',
+  '2025': '2025',
+  'Ajouter un nouveau projet': 'Add a New Project',
+  'Titre du projet': 'Project Title',
+  'Catégorie': 'Category',
+  'Description détaillée': 'Detailed Description',
+  'Technologies (séparées par des virgules)': 'Technologies (comma-separated)',
+  "Image d'illustration (Fichier ou URL)": 'Project Image (File or URL)',
+  'Lien GitHub': 'GitHub Link',
+  'Lien Démo / Déploiement': 'Demo / Deployment Link',
+  'Document rattaché (Rapport PDF)': 'Attached Document (PDF Report)',
+  '-- Aucun document rattaché --': '-- No document attached --',
+  'Ajouter le projet': 'Add Project',
+  'Gestion des Projets': 'Project Management',
+  'Ajoutez de nouvelles réalisations, images, liens GitHub et documents rattachés': 'Add projects, images, GitHub links, and attached documents',
+  'Ajouter une Expérience': 'Add Experience',
+  'Ajouter une Formation': 'Add Education',
+  'Intitulé du poste (ex. Ingénieur IA)': 'Job title (e.g. AI Engineer)',
+  'Entreprise / Organisation': 'Company / Organization',
+  'Période (ex. 2024 - 2025)': 'Period (e.g. 2024 - 2025)',
+  'Description générale des responsabilités...': 'General description of responsibilities...',
+  'Ajouter Expérience': 'Add Experience',
+  'Diplôme (ex. Ingénieur en IA)': 'Degree (e.g. AI Engineering)',
+  'Établissement / Université': 'Institution / University',
+  'Période (ex. 2021 - 2026)': 'Period (e.g. 2021 - 2026)',
+  'Détails du cursus...': 'Program details...',
+  'Ajouter Formation': 'Add Education',
+  'Parcours : Expériences & Formations': 'Experience & Education',
+  'Certificat enregistré avec succès !': 'Certificate saved successfully!',
+  'Téléverser le document': 'Upload Document',
+  'Ajouter un certificat': 'Add a Certificate',
+  'Ajouter un nouveau certificat': 'Add a New Certificate',
+  'Profil mis à jour !': 'Profile updated!',
+  'Mot de passe changé avec succès !': 'Password changed successfully!',
+  'Mot de passe actuel': 'Current Password',
+  'Nouveau mot de passe': 'New Password',
+  'Mettre à jour le mot de passe': 'Update Password',
+  "Sécurité du compte Admin": 'Admin Account Security',
+  "Modifiez votre mot de passe d'administration": 'Change your admin password',
+  'Aperçu': 'Overview',
+  'Modifier le projet': 'Edit Project',
+  'Modifier le certificat': 'Edit Certificate',
+  'Modifier le profil': 'Edit Profile',
+  'Modifier': 'Edit',
+  'Supprimer': 'Delete',
+  'Enregistrer': 'Save',
+  'Annuler': 'Cancel',
+  'Projet ajouté avec succès !': 'Project added successfully!',
+  'Erreur ajout projet': 'Error adding project',
+  'Erreur réseau lors de l’ajout du projet': 'Network error while adding the project',
+  'Formation ajoutée': 'Education added',
+  'Expérience enregistrée avec succès.': 'Experience saved successfully.',
+  'Ajouter une certification': 'Add a Certification',
+  'Aucun message reçu pour le moment.': 'No messages received yet.',
+  'Connecté : admin': 'Signed in: admin',
+  'Serveur local actif': 'Local server active',
+  'Au moins 12 caractères': 'At least 12 characters',
+  'Changer le thème': 'Change theme'
+};
+
+function translateAdminUI(language) {
+  document.documentElement.lang = language;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (!node.codexFrenchText) node.codexFrenchText = node.nodeValue;
+    const source = node.codexFrenchText.trim();
+    if (!source) continue;
+    const translated = language === 'en' ? adminEnglish[source] : source;
+    if (translated) node.nodeValue = node.codexFrenchText.replace(source, translated);
+  }
+
+  document.querySelectorAll('input[placeholder], textarea[placeholder], [title]').forEach(el => {
+    ['placeholder', 'title'].forEach(attribute => {
+      if (!el.hasAttribute(attribute)) return;
+      const sourceKey = `codex${attribute}`;
+      if (!el.dataset[sourceKey]) el.dataset[sourceKey] = el.getAttribute(attribute);
+      const source = el.dataset[sourceKey];
+      const translated = language === 'en' ? adminEnglish[source] : source;
+      if (translated) el.setAttribute(attribute, translated);
+    });
+  });
+}
+
+function initAdminPreferences() {
+  const root = document.documentElement;
+  const themeButton = document.getElementById('admin-theme-toggle');
+  const applyTheme = () => {
+    const dark = localStorage.getItem('theme') !== 'light';
+    root.classList.toggle('dark', dark);
+    if (themeButton) themeButton.innerHTML = `<i class="fa-solid ${dark ? 'fa-sun' : 'fa-moon'}"></i>`;
+  };
+  applyTheme();
+  themeButton?.addEventListener('click', () => {
+    localStorage.setItem('theme', root.classList.contains('dark') ? 'light' : 'dark');
+    applyTheme();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === 'theme') applyTheme();
+  });
+
+  const applyLanguage = language => {
+    const selected = ['fr', 'en'].includes(language) ? language : 'fr';
+    localStorage.setItem('language', selected);
+    translateAdminUI(selected);
+    document.getElementById('admin-lang-fr')?.classList.toggle('bg-blue-600', selected === 'fr');
+    document.getElementById('admin-lang-fr')?.classList.toggle('text-white', selected === 'fr');
+    document.getElementById('admin-lang-en')?.classList.toggle('bg-blue-600', selected === 'en');
+    document.getElementById('admin-lang-en')?.classList.toggle('text-white', selected === 'en');
+  };
+  document.getElementById('admin-lang-fr')?.addEventListener('click', () => applyLanguage('fr'));
+  document.getElementById('admin-lang-en')?.addEventListener('click', () => applyLanguage('en'));
+  applyLanguage(localStorage.getItem('language') || 'fr');
+  window.addEventListener('storage', event => {
+    if (event.key === 'language' && event.newValue) applyLanguage(event.newValue);
+  });
+
+  const observer = new MutationObserver(records => {
+    if (localStorage.getItem('language') !== 'en') return;
+    records.forEach(record => record.addedNodes.forEach(added => {
+      if (added.nodeType === Node.TEXT_NODE) {
+        if (!added.codexFrenchText) added.codexFrenchText = added.nodeValue;
+        const source = added.codexFrenchText.trim();
+        if (adminEnglish[source]) added.nodeValue = added.codexFrenchText.replace(source, adminEnglish[source]);
+      } else if (added.nodeType === Node.ELEMENT_NODE) {
+        translateAdminUI('en');
+      }
+    }));
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  initAdminPreferences();
   const isAuth = await checkAuth();
   if (!isAuth) return;
 
